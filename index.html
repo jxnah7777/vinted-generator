@@ -1,1436 +1,765 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vinted Listing Generator — Direkt &amp; Schnell</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'media',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
-          },
-        },
-      },
-    };
-  </script>
+  <title>Vinted Studio</title>
   <style>
-    /* Sauberes Touch-Verhalten und flüssige Übergänge für Handy, Mac & Windows */
-    * {
-      -webkit-tap-highlight-color: transparent;
+    :root {
+      --bg: #090b0f;
+      --surface: #11151d;
+      --surface-2: #171c27;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #f5f7fa;
+      --muted: #8b95a5;
+      --accent: #14b8a6;
+      --accent-ink: #041210;
+      --ok: #22c55e;
+      --radius: 16px;
     }
+
+    * { box-sizing: border-box; }
+
     body {
-      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
     }
-    .drop-zone-active {
-      border-color: #0d9488 !important;
-      background-color: rgba(13, 148, 136, 0.08) !important;
-      transform: scale(0.995);
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+      display: grid;
+      gap: 14px;
     }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--bg);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: -0.03em;
+    }
+
+    .title-wrap h1 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
+    .title-wrap p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
+
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+    .switch {
+      display: inline-flex;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .switch button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .switch button.active { background: var(--text); color: var(--bg); }
+
+    button, .link-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
+    }
+
+    button:hover, .link-btn:hover { border-color: var(--line-strong); background: #1e2534; }
+    button:active { transform: scale(0.985); }
+
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    button.primary:hover { background: #1ad1bd; border-color: #1ad1bd; }
+
+    button.ghost { background: transparent; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { margin: 0; font-size: 0.84rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+    .meta-pill { font-size: 0.76rem; color: var(--muted); }
+
+    .stack {
+      display: grid;
+      grid-template-columns: repeat(9, minmax(84px, 1fr));
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .slot {
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+      border-radius: 12px;
+      padding: 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      text-align: left;
+      min-height: 98px;
+    }
+
+    .slot.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+    .slot.done { border-color: rgba(34, 197, 94, 0.45); }
+
+    .slot-img {
+      width: 100%;
+      height: 50px;
+      border-radius: 8px;
+      background: var(--bg);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .slot-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .slot-name { font-size: 0.72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .slot-foot { font-size: 0.67rem; color: var(--muted); display: flex; justify-content: space-between; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+
+    .drop {
+      border: 1px dashed var(--line-strong);
+      border-radius: 12px;
+      padding: 12px;
+      background: var(--bg);
+    }
+
+    .drop.drag { border-color: var(--accent); background: rgba(20, 184, 166, 0.08); }
+
+    .photo-bar { display: flex; flex-wrap: wrap; gap: 7px; }
+
+    .thumbs {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .thumb {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface-2);
+    }
+
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .thumb button {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      width: 22px;
+      height: 22px;
+      padding: 0;
+      border-radius: 6px;
+      justify-content: center;
+      background: rgba(9, 11, 15, 0.85);
+      font-size: 0.75rem;
+    }
+
+    .cam { display: none; margin-top: 10px; }
+    .cam.open { display: block; }
+    video { width: 100%; max-height: 250px; border-radius: 10px; background: #000; object-fit: cover; }
+
+    .form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 540px) { .form { grid-template-columns: 1fr; } }
+    .span-2 { grid-column: 1 / -1; }
+
+    label { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 4px; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+
+    textarea.out { min-height: 285px; resize: vertical; line-height: 1.55; font-size: 0.84rem; }
+
+    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+
+    details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+    summary { font-size: 0.78rem; color: var(--muted); cursor: pointer; font-weight: 600; }
+
+    .hint { font-size: 0.74rem; color: var(--muted); margin-top: 10px; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translate(-50%, 12px);
+      background: var(--text);
+      color: var(--bg);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.16s ease, transform 0.16s ease;
+      z-index: 99;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
   </style>
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased selection:bg-teal-500/20 selection:text-teal-700 dark:selection:text-teal-300">
-  <!-- Haupt-Container für Smartphone, Tablet, Mac und Windows -->
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8">
-
-    <!-- Schlanke Kopfzeile mit Account-Wahl, Stapel-Zähler und direktem Vinted-Link -->
-    <header class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-6 border-b border-slate-200/80 dark:border-slate-800">
-      <div>
-        <div class="flex flex-wrap items-center gap-2.5">
-          <span class="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-teal-600 text-white font-bold text-sm shadow-sm">
-            V
-          </span>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-tight">
-            Vinted Listing Generator
-          </h1>
-          <span id="batchCountBadge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
-            0 / 9 im Stapel
-          </span>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">V</div>
+        <div class="title-wrap">
+          <h1>Vinted Studio</h1>
+          <p id="sub-status">Bereit · Stapel 0/9</p>
         </div>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-          Fotos direkt auf der Seite aufnehmen oder reinziehen, sofort fertige Texte &amp; Details erhalten und mit einem Klick auf „Abschicken“ / „Hochladen“ gehen — 100 % im Browser ohne Server.
-        </p>
-        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-          Hinweis: Ein direktes, vollautomatisches Einstellen in ein fremdes Vinted-Konto aus einer Browser-Web-App heraus ist technisch nicht möglich (Browser-Cross-Origin-Einschränkungen, kein freies öffentliches Vinted-Upload-API sowie Account- und Bot-Schutz). Der Button „Abschicken“ kopiert das fertige Listing deshalb automatisch im Hintergrund in die Zwischenablage, markiert den Artikel als erledigt und öffnet Vinted in einem neuen Tab.
-        </p>
       </div>
-
-      <!-- Schnell-Schalter für Account, Stapel-Reset und Vinted -->
-      <div class="flex flex-wrap items-center gap-2 shrink-0">
-        <div class="inline-flex rounded-xl bg-slate-200/70 dark:bg-slate-900 p-1 border border-slate-300/50 dark:border-slate-800" role="group" aria-label="Account wählen">
-          <button
-            type="button"
-            id="accountBtnJonah"
-            onclick="setAccount('Jonah')"
-            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs cursor-pointer"
-          >
-            Jonah
-          </button>
-          <button
-            type="button"
-            id="accountBtnMats"
-            onclick="setAccount('Mats')"
-            class="px-3 py-1.5 text-xs sm:text-sm font-medium rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
-          >
-            Mats
-          </button>
+      <div class="controls">
+        <div class="switch">
+          <button type="button" id="acc-Jonah" class="active">Jonah</button>
+          <button type="button" id="acc-Mats">Mats</button>
         </div>
-
-        <button
-          type="button"
-          onclick="clearBatch()"
-          class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:text-slate-900 dark:hover:text-white transition cursor-pointer"
-        >
-          <span>Stapel leeren</span>
-        </button>
-
-        <a
-          href="https://www.vinted.de/items/new"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-xl bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-800 hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-400 transition shadow-2xs"
-        >
-          <span>Vinted öffnen</span>
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7m0 0v7m0-7L10 14M5 5v14h14" />
-          </svg>
-        </a>
+        <button type="button" id="btn-next">+ Neu</button>
+        <button type="button" class="ghost" id="btn-clear">Leeren</button>
+        <a class="link-btn" href="https://www.vinted.de/items/new" target="_blank" rel="noopener noreferrer">Vinted ↗</a>
       </div>
     </header>
 
-    <!-- Kompakte Produkt-Leiste (Stapel für bis zu 9 Artikel ohne lästige Abhak-Kästchen) -->
-    <section aria-label="Produkt-Leiste" class="mt-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-5 shadow-xs">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-        <div>
-          <h2 class="text-sm font-semibold text-slate-800 dark:text-slate-100">
-            Produkt-Leiste (bis zu 9 Artikel)
-          </h2>
-          <p class="text-xs text-slate-500 dark:text-slate-400">
-            Aufgenommene oder reingezogene Fotos landen direkt hier — klicke ein Teil an oder starte den 1-Klick-Versand.
-          </p>
-        </div>
-        <span id="batchProgressText" class="text-xs text-slate-500 dark:text-slate-400">
-          Noch keine Artikel auf der Seite
-        </span>
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Stapel</h2>
+        <span class="meta-pill" id="slot-pill">Artikel 1 · Offen</span>
       </div>
-
-      <div id="productStrip" class="flex gap-3 overflow-x-auto pb-2 min-h-[104px] items-stretch">
-        <div class="flex-1 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 px-4 py-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center">
-          Drücke unten auf „Kamera“ oder ziehe Fotos direkt hierher — jedes Teil erscheint sofort auf der Seite.
-        </div>
-      </div>
+      <div class="stack" id="stack"></div>
     </section>
 
-    <!-- Status-Meldung (ohne alert() oder confirm()) -->
-    <div id="statusBanner" class="hidden mt-5 rounded-2xl px-4 py-3 text-sm font-medium border transition-all flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2.5">
-        <span id="statusDot" class="h-2.5 w-2.5 rounded-full bg-teal-500 shrink-0"></span>
-        <span id="statusText"></span>
-      </div>
-      <button
-        type="button"
-        onclick="hideStatus()"
-        class="text-xs opacity-70 hover:opacity-100 px-2 py-1 rounded-lg cursor-pointer"
-        aria-label="Hinweis schließen"
-      >
-        Schließen
-      </button>
+    <div class="grid">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Fotos & Auto-Fill</h2>
+          <span class="meta-pill" id="ai-pill">Lokal</span>
+        </div>
+
+        <div class="drop" id="drop">
+          <div class="photo-bar">
+            <label class="link-btn" style="margin:0;">
+              Foto
+              <input id="in-cam" type="file" accept="image/*" capture="environment" multiple hidden />
+            </label>
+            <button type="button" id="btn-live">Live-Cam</button>
+            <label class="link-btn" style="margin:0;">
+              Galerie
+              <input id="in-files" type="file" accept="image/*" multiple hidden />
+            </label>
+            <button type="button" class="primary" id="btn-done-photos">Fertig mit Bildern</button>
+            <button type="button" class="ghost" id="btn-dl">Sichern</button>
+          </div>
+
+          <div class="cam" id="cam">
+            <video id="video" playsinline autoplay muted></video>
+            <canvas id="canvas" hidden></canvas>
+            <div class="bar">
+              <button type="button" class="primary" id="btn-snap">Knipsen</button>
+              <button type="button" id="btn-cam-done">Fertig</button>
+              <button type="button" class="ghost" id="btn-cam-close">Schließen</button>
+            </div>
+          </div>
+
+          <div class="thumbs" id="thumbs"></div>
+        </div>
+
+        <div class="form">
+          <div class="span-2">
+            <label for="note">Kurz-Hinweis</label>
+            <input id="note" type="text" placeholder="z. B. Gr. L, Abercrombie, neu mit Etikett, 24€" />
+          </div>
+          <div>
+            <label for="title">Titel</label>
+            <input id="title" type="text" />
+          </div>
+          <div>
+            <label for="price">Preis (€)</label>
+            <input id="price" type="text" />
+          </div>
+          <div>
+            <label for="brand">Marke</label>
+            <input id="brand" type="text" />
+          </div>
+          <div>
+            <label for="size">Größe</label>
+            <input id="size" type="text" />
+          </div>
+          <div>
+            <label for="condition">Zustand</label>
+            <select id="condition">
+              <option>Neu mit Etikett</option>
+              <option>Neu ohne Etikett</option>
+              <option selected>Sehr gut</option>
+              <option>Gut</option>
+              <option>Zufriedenstellend</option>
+            </select>
+          </div>
+          <div>
+            <label for="category">Artikel</label>
+            <input id="category" type="text" />
+          </div>
+          <div>
+            <label for="color">Farbe</label>
+            <input id="color" type="text" />
+          </div>
+          <div>
+            <label for="style">Style</label>
+            <input id="style" type="text" />
+          </div>
+        </div>
+
+        <details>
+          <summary>Vision-KI Worker-URL (optional)</summary>
+          <div style="margin-top:8px;">
+            <input id="endpoint" type="url" placeholder="https://dein-worker.workers.dev" />
+          </div>
+        </details>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title">Listing</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" id="btn-copy-title">Titel</button>
+            <button type="button" id="btn-copy-desc">Text</button>
+            <button type="button" class="ghost" id="btn-regen">Neu</button>
+          </div>
+        </div>
+
+        <textarea id="out" class="out"></textarea>
+
+        <div class="bar">
+          <button type="button" class="primary" id="btn-send">Kopieren & Vinted</button>
+          <button type="button" id="btn-mark">Erledigt</button>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
+            <input type="checkbox" id="opt-open" checked style="width:auto;" />
+            Tab öffnen
+          </label>
+        </div>
+
+        <p class="hint">Browser dürfen fremde Vinted-Felder nicht direkt ausfüllen – beim Senden wird alles kopiert, abgehakt und Vinted geöffnet.</p>
+      </section>
     </div>
-
-    <!-- Hauptbereich: Links Kamera & Foto-Sammlung, Rechts fertiges Listing & Abschicken-Button -->
-    <main class="mt-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-      <!-- LINKE SPALTE: Kamera-Aufnahme auf der Seite, Live-Kamera-Stream & Fotosammlung -->
-      <section class="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-6 shadow-xs">
-        <!-- Versteckte Kamera- und Datei-Inputs -->
-        <input
-          type="file"
-          id="cameraInput"
-          accept="image/*"
-          capture="environment"
-          multiple
-          class="hidden"
-          onchange="handleFileSelected(event)"
-        />
-        <input
-          type="file"
-          id="fileInput"
-          accept="image/*"
-          multiple
-          class="hidden"
-          onchange="handleFileSelected(event)"
-        />
-
-        <!-- Dropzone / Vorschau-Fläche auf der Seite -->
-        <div
-          id="dropZone"
-          ondragover="handleDragOver(event)"
-          ondragleave="handleDragLeave(event)"
-          ondrop="handleDrop(event)"
-          onclick="triggerCameraCapture()"
-          class="group relative cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-teal-500 dark:hover:border-teal-400 bg-slate-50/80 dark:bg-slate-950/60 transition overflow-hidden min-h-[250px] sm:min-h-[290px] flex flex-col items-center justify-center text-center p-5"
-        >
-          <div id="emptyDropContent" class="space-y-3 max-w-xs">
-            <div class="mx-auto h-14 w-14 rounded-2xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center group-hover:scale-105 transition">
-              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-              </svg>
-            </div>
-            <div>
-              <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100">
-                Auf „Kamera“ tippen oder Fotos hierher ziehen
-              </p>
-              <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                Fotos werden direkt auf der Seite gesammelt und sofort analysiert.
-              </p>
-            </div>
-          </div>
-
-          <img
-            id="previewImage"
-            alt="Vorschau des aktuellen Artikelfotos"
-            class="hidden w-full max-h-[340px] object-contain rounded-xl"
-          />
-        </div>
-
-        <!-- Optionaler direkter Kamera-Stream auf Handy, Mac oder Windows -->
-        <div id="liveCameraPanel" class="hidden mt-4 rounded-2xl bg-slate-950 border border-slate-800 p-3 space-y-2.5">
-          <div class="flex items-center justify-between text-xs text-slate-300">
-            <span class="font-semibold text-teal-400">Live-Kamera aktiv</span>
-            <button
-              type="button"
-              onclick="stopLiveCamera()"
-              class="text-slate-400 hover:text-white px-2 py-0.5 rounded-md cursor-pointer"
-            >
-              Schließen
-            </button>
-          </div>
-          <video
-            id="cameraVideo"
-            autoplay
-            playsinline
-            muted
-            class="w-full max-h-64 rounded-xl bg-black object-cover"
-          ></video>
-          <div class="flex gap-2">
-            <button
-              type="button"
-              onclick="captureSnapshotFromStream()"
-              class="flex-1 py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold transition cursor-pointer"
-            >
-              Foto auf Seite aufnehmen
-            </button>
-            <button
-              type="button"
-              onclick="stopLiveCamera()"
-              class="py-2.5 px-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-medium transition cursor-pointer"
-            >
-              Fertig
-            </button>
-          </div>
-        </div>
-
-        <!-- Haupt-Buttons: Kamera direkt öffnen + Live-Kamera / Bild hinzufügen -->
-        <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-          <button
-            type="button"
-            onclick="triggerCameraCapture()"
-            class="inline-flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl text-sm font-semibold bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:opacity-90 transition cursor-pointer"
-          >
-            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
-            </svg>
-            <span>Kamera</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="startLiveCamera()"
-            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl text-sm font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/25 hover:bg-teal-500/20 transition cursor-pointer"
-          >
-            <span>Live-Cam</span>
-          </button>
-
-          <button
-            type="button"
-            onclick="triggerFilePicker()"
-            class="inline-flex items-center justify-center gap-1.5 px-3.5 py-3 rounded-xl text-sm font-semibold bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 hover:bg-slate-200 dark:hover:bg-slate-700 transition cursor-pointer"
-          >
-            <span>Foto hinzufügen</span>
-          </button>
-        </div>
-
-        <!-- Gesammelte Fotos auf der Seite (mehrere Fotos pro Artikel direkt sichtbar) -->
-        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Fotos auf der Seite
-            </span>
-            <span id="itemPhotoCount" class="text-xs text-slate-400">0 Fotos</span>
-          </div>
-          <div id="itemPhotoGallery" class="flex gap-2 overflow-x-auto pb-1 min-h-[56px] items-center">
-            <span class="text-xs text-slate-400">Noch keine Fotos aufgenommen.</span>
-          </div>
-        </div>
-
-        <!-- Optionale Schnell-Notiz für sofortige Text-Verfeinerung -->
-        <div class="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800">
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="quickNoteInput" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              Kurzer Hinweis (optional)
-            </label>
-            <span class="text-[11px] text-slate-400">z. B. „Gr. L, Nike, neu, 22€“</span>
-          </div>
-          <input
-            type="text"
-            id="quickNoteInput"
-            oninput="handleQuickNoteInput()"
-            placeholder="Optional: Größe, Marke, Zustand oder Wunschpreis…"
-            class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 px-3.5 py-2.5 text-sm outline-none transition"
-          />
-        </div>
-
-        <!-- Automatisch erkannte Bild-Signale -->
-        <div id="visionCuesBox" class="mt-4 rounded-2xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200/70 dark:border-slate-800/90 p-3.5 text-xs space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold text-slate-600 dark:text-slate-300">Automatische Bild-Analyse</span>
-            <span id="aspectBadge" class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-medium">
-              Wartet auf Foto
-            </span>
-          </div>
-          <div id="colorSwatches" class="flex flex-wrap items-center gap-2 text-slate-500 dark:text-slate-400">
-            <span>Noch kein Foto analysiert — nimm ein Bild auf, um Farben &amp; Details automatisch zu erkennen.</span>
-          </div>
-        </div>
-      </section>
-
-      <!-- RECHTE SPALTE: Sofort fertiges Listing + "Fertig" & "Abschicken" -->
-      <section class="lg:col-span-7 space-y-4">
-        <div class="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 p-4 sm:p-6 shadow-xs space-y-5">
-
-          <!-- Titel -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="listingTitle" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Titel
-              </label>
-              <button
-                type="button"
-                onclick="copySingleField('listingTitle', 'Titel')"
-                class="text-xs font-medium text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
-              >
-                Kopieren
-              </button>
-            </div>
-            <input
-              type="text"
-              id="listingTitle"
-              oninput="syncActiveItemFromForm()"
-              placeholder="Wird sofort automatisch erstellt…"
-              class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 px-3.5 py-2.5 text-sm sm:text-base font-medium outline-none transition"
-            />
-          </div>
-
-          <!-- Vorgeschlagene Details (Kategorie, Marke, Größe, Zustand, Farbe, Preisvorschlag) -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <div>
-              <label for="specCategory" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Kategorie
-              </label>
-              <input
-                type="text"
-                id="specCategory"
-                oninput="syncActiveItemFromForm()"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 px-3 py-2 text-sm outline-none transition"
-              />
-            </div>
-
-            <div>
-              <label for="specBrand" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Marke
-              </label>
-              <input
-                type="text"
-                id="specBrand"
-                oninput="syncActiveItemFromForm()"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 px-3 py-2 text-sm outline-none transition"
-              />
-            </div>
-
-            <div>
-              <label for="specSize" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Größe
-              </label>
-              <input
-                type="text"
-                id="specSize"
-                oninput="syncActiveItemFromForm()"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 px-3 py-2 text-sm outline-none transition"
-              />
-            </div>
-
-            <div>
-              <label for="specCondition" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Zustand
-              </label>
-              <input
-                type="text"
-                id="specCondition"
-                oninput="syncActiveItemFromForm()"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 px-3 py-2 text-sm outline-none transition"
-              />
-            </div>
-
-            <div>
-              <label for="specColor" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Farbe
-              </label>
-              <input
-                type="text"
-                id="specColor"
-                oninput="syncActiveItemFromForm()"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 px-3 py-2 text-sm outline-none transition"
-              />
-            </div>
-
-            <div>
-              <label for="specPrice" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1">
-                Preisvorschlag (€)
-              </label>
-              <input
-                type="text"
-                id="specPrice"
-                oninput="syncActiveItemFromForm()"
-                class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 px-3 py-2 text-sm font-semibold outline-none transition"
-              />
-            </div>
-          </div>
-
-          <!-- Strukturierte Beschreibung -->
-          <div>
-            <div class="flex items-center justify-between mb-1.5">
-              <label for="listingDescription" class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Beschreibung
-              </label>
-              <button
-                type="button"
-                onclick="copySingleField('listingDescription', 'Beschreibung')"
-                class="text-xs font-medium text-teal-600 dark:text-teal-400 hover:underline cursor-pointer"
-              >
-                Kopieren
-              </button>
-            </div>
-            <textarea
-              id="listingDescription"
-              rows="6"
-              oninput="syncActiveItemFromForm()"
-              placeholder="Wird sofort automatisch formuliert…"
-              class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 focus:border-teal-500 focus:ring-2 focus:ring-teal-500/20 px-3.5 py-2.5 text-sm leading-relaxed outline-none transition resize-y"
-            ></textarea>
-          </div>
-
-          <!-- Option für automatisches Öffnen von Vinted -->
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-            <label class="inline-flex items-center gap-2.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300 cursor-pointer select-none">
-              <input
-                type="checkbox"
-                id="openVintedOnUpload"
-                checked
-                class="h-4 w-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500"
-              />
-              <span>Beim Klick auf „Abschicken“ Vinted direkt in einem neuen Tab öffnen</span>
-            </label>
-
-            <button
-              type="button"
-              onclick="startNextItem()"
-              class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition cursor-pointer text-left sm:text-right"
-            >
-              Neues Teil starten
-            </button>
-          </div>
-
-          <!-- Haupt-Aktionen: Fertig (sofort neu generieren & sichern) + Abschicken / Hochladen (1-Klick) -->
-          <div class="pt-2 flex flex-col sm:flex-row gap-3">
-            <button
-              type="button"
-              id="finishActionBtn"
-              onclick="handleFinishClick()"
-              class="sm:w-44 inline-flex items-center justify-center gap-2 px-5 py-4 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 active:scale-[0.99] text-white font-semibold text-sm sm:text-base transition cursor-pointer"
-            >
-              <span>Fertig</span>
-            </button>
-
-            <button
-              type="button"
-              id="uploadActionBtn"
-              onclick="handleUploadClick()"
-              class="flex-1 inline-flex items-center justify-center gap-2.5 px-6 py-4 rounded-2xl bg-teal-600 hover:bg-teal-500 active:scale-[0.99] text-white font-bold text-base shadow-md shadow-teal-600/20 transition cursor-pointer"
-            >
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 10.5L12 3m0 0l7.5 7.5M12 3v18" />
-              </svg>
-              <span>Abschicken / Hochladen</span>
-            </button>
-          </div>
-        </div>
-      </section>
-    </main>
   </div>
 
-  <!-- Verstecktes Canvas für rein clientseitige Bild- und Farbanalyse sowie Kamera-Snapshots -->
-  <canvas id="analysisCanvas" class="hidden"></canvas>
+  <div class="toast" id="toast"></div>
 
   <script>
-    const MAX_BATCH_ITEMS = 9;
+    (() => {
+      const MAX = 9;
+      const KEY = "vinted_studio_v4";
+      const BRANDS = ["Abercrombie & Fitch","Hollister","Ralph Lauren","Tommy Hilfiger","Nike","Adidas","Carhartt","Dickies","Levi's","Zara","Stüssy","Supreme","The North Face","Lacoste"];
+      const PREMIUM = new Set(["Abercrombie & Fitch","Ralph Lauren","Carhartt","Stüssy","Supreme","The North Face","Tommy Hilfiger","Lacoste"]);
+      const CATS = [
+        { k: ["hoodie","kapuzenpulli"], l: "Hoodie", p: 20 },
+        { k: ["pullover","sweatshirt","strick"], l: "Pullover", p: 17 },
+        { k: ["jeans","denim","cargo","hose"], l: "Hose", p: 19 },
+        { k: ["jacke","jacket","puffer","blouson"], l: "Jacke", p: 28 },
+        { k: ["shirt","tee","longsleeve","hemd"], l: "Shirt", p: 11 },
+        { k: ["sneaker","schuhe","boots"], l: "Schuhe", p: 26 }
+      ];
+      const STYLES = [
+        { k: ["y2k","2000"], l: "Y2K" },
+        { k: ["vintage","90s","retro"], l: "Vintage" },
+        { k: ["streetwear","baggy"], l: "Streetwear" },
+        { k: ["clean","minimal"], l: "Minimal" }
+      ];
 
-    // Session-Zustand für Smartphone, Mac und Windows ohne Server
-    const state = {
-      account: 'Jonah',
-      items: [],
-      activeId: null,
-      fileName: '',
-      aspectLabel: 'Wartet auf Foto',
-      detectedColors: [],
-      photos: [],
-      activePhotoIndex: 0,
-      cameraStream: null,
-    };
-
-    const KNOWN_BRANDS = [
-      'Ralph Lauren', 'Polo Ralph Lauren', 'Nike', 'Adidas', 'Originals',
-      'Hollister', 'Carhartt', 'The North Face', 'North Face', 'Superdry',
-      'Karl Kani', 'Vintage Supply', 'Paul Frank', 'Bershka', 'Esprit',
-      'Tommy Hilfiger', 'Lacoste', 'Zara', 'H&M', 'Pull&Bear', 'Dickies',
-      'Fred Perry', 'Levi\'s', 'Levis', 'Moncler', 'Stone Island', 'Stussy'
-    ];
-
-    const CATEGORY_RULES = [
-      { keywords: ['steppjacke', 'puffer', 'winterjacke', 'daunenjacke', 'giubbino', 'jacke', 'jacket', 'blouson', 'college', 'varsity'], category: 'Jacken & Mäntel', itemNoun: 'Jacke', basePrice: 24 },
-      { keywords: ['weste', 'vest', 'bodywarmer'], category: 'Westen', itemNoun: 'Weste', basePrice: 14 },
-      { keywords: ['hoodie', 'kapuzenpullover', 'zipper', 'sweatjacke', 'tech fleece', 'fleece'], category: 'Hoodies & Sweatshirts', itemNoun: 'Hoodie', basePrice: 18 },
-      { keywords: ['pullover', 'strickpullover', 'sweater', 'strick'], category: 'Pullover & Strick', itemNoun: 'Pullover', basePrice: 16 },
-      { keywords: ['jeans', 'hose', 'shorts', 'jogginghose', 'cargo', 'flared', 'chino'], category: 'Hosen & Shorts', itemNoun: 'Hose', basePrice: 15 },
-      { keywords: ['t-shirt', 'shirt', 'tee', 'top', 'langarmshirt'], category: 'T-Shirts & Tops', itemNoun: 'Shirt', basePrice: 10 },
-      { keywords: ['schuhe', 'sneaker', 'hausschuhe', 'boots', 'stiefel', 'loafer'], category: 'Schuhe', itemNoun: 'Schuhe', basePrice: 22 },
-      { keywords: ['tasche', 'bag', 'rucksack', 'beanie', 'mütze', 'cap', 'gürtel'], category: 'Accessoires', itemNoun: 'Accessoire', basePrice: 12 },
-    ];
-
-    /**
-     * Wechselt zwischen den Accounts Jonah und Mats.
-     */
-    function setAccount(name) {
-      state.account = name;
-      const jonahBtn = document.getElementById('accountBtnJonah');
-      const matsBtn = document.getElementById('accountBtnMats');
-
-      const activeClasses = ['bg-white', 'dark:bg-slate-800', 'text-slate-900', 'dark:text-white', 'shadow-xs'];
-      const inactiveClasses = ['text-slate-600', 'dark:text-slate-400'];
-
-      if (name === 'Jonah') {
-        jonahBtn.classList.add(...activeClasses);
-        jonahBtn.classList.remove(...inactiveClasses);
-        matsBtn.classList.remove(...activeClasses);
-        matsBtn.classList.add(...inactiveClasses);
-      } else {
-        matsBtn.classList.add(...activeClasses);
-        matsBtn.classList.remove(...inactiveClasses);
-        jonahBtn.classList.remove(...activeClasses);
-        jonahBtn.classList.add(...inactiveClasses);
-      }
-
-      showStatus(`Account auf ${name} gesetzt.`, 'info');
-    }
-
-    /**
-     * Öffnet die Kamera direkt (auf Smartphones bevorzugt Rückkamera).
-     */
-    function triggerCameraCapture() {
-      const input = document.getElementById('cameraInput');
-      input.value = '';
-      input.click();
-    }
-
-    /**
-     * Öffnet den Datei-/Galerie-Auswahldialog als Ergänzung für weitere Bilder.
-     */
-    function triggerFilePicker() {
-      const input = document.getElementById('fileInput');
-      input.value = '';
-      input.click();
-    }
-
-    /**
-     * Startet optional einen direkten Browser-Kamera-Stream auf Handy, Mac oder Windows.
-     */
-    async function startLiveCamera() {
-      const panel = document.getElementById('liveCameraPanel');
-      const video = document.getElementById('cameraVideo');
-
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        triggerCameraCapture();
-        return;
-      }
-
-      try {
-        stopLiveCamera();
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: { facingMode: { ideal: 'environment' } },
-          audio: false,
-        });
-        state.cameraStream = stream;
-        video.srcObject = stream;
-        panel.classList.remove('hidden');
-        showStatus('Live-Kamera gestartet — nimm Fotos direkt auf der Seite auf.', 'info');
-      } catch (err) {
-        panel.classList.add('hidden');
-        triggerCameraCapture();
-      }
-    }
-
-    /**
-     * Stoppt den aktiven Live-Kamera-Stream sauber.
-     */
-    function stopLiveCamera() {
-      if (state.cameraStream) {
-        state.cameraStream.getTracks().forEach((track) => track.stop());
-        state.cameraStream = null;
-      }
-      const video = document.getElementById('cameraVideo');
-      if (video) {
-        video.srcObject = null;
-      }
-      document.getElementById('liveCameraPanel').classList.add('hidden');
-    }
-
-    /**
-     * Macht ein Foto aus dem laufenden Kamera-Stream und legt es direkt auf der Seite ab.
-     */
-    function captureSnapshotFromStream() {
-      const video = document.getElementById('cameraVideo');
-      if (!video || !video.videoWidth || !video.videoHeight) {
-        showStatus('Kamera-Bild ist noch nicht bereit — kurz warten oder „Kamera“ nutzen.', 'warning');
-        return;
-      }
-
-      try {
-        const canvas = document.getElementById('analysisCanvas');
-        canvas.width = video.videoWidth;
-        canvas.height = video.videoHeight;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
-        addPhotoDataUrlToPage(dataUrl, `Kamera ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`);
-      } catch (err) {
-        showStatus('Snapshot aus der Kamera konnte nicht erstellt werden.', 'warning');
-      }
-    }
-
-    function handleDragOver(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      document.getElementById('dropZone').classList.add('drop-zone-active');
-    }
-
-    function handleDragLeave(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      document.getElementById('dropZone').classList.remove('drop-zone-active');
-    }
-
-    function handleDrop(event) {
-      event.preventDefault();
-      event.stopPropagation();
-      document.getElementById('dropZone').classList.remove('drop-zone-active');
-
-      const files = event.dataTransfer && event.dataTransfer.files;
-      if (files && files.length > 0) {
-        processImageFiles(Array.from(files));
-      }
-    }
-
-    function handleFileSelected(event) {
-      const files = event.target && event.target.files;
-      if (files && files.length > 0) {
-        processImageFiles(Array.from(files));
-      }
-    }
-
-    /**
-     * Verarbeitet ein oder mehrere aufgenommene/ausgewählte Bilder direkt auf der Seite.
-     */
-    function processImageFiles(fileList) {
-      const validImages = fileList.filter((f) => f && f.type && f.type.startsWith('image/'));
-      if (validImages.length === 0) {
-        showStatus('Bitte gültige Bilder (JPG, PNG, WEBP usw.) aufnehmen oder auswählen.', 'warning');
-        return;
-      }
-
-      validImages.forEach((file, idx) => {
-        const cleanBaseName = file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' ').trim();
-        const reader = new FileReader();
-
-        reader.onload = function (e) {
-          addPhotoDataUrlToPage(e.target.result, cleanBaseName || `Foto ${idx + 1}`);
-        };
-
-        reader.onerror = function () {
-          showStatus('Ein Bild konnte lokal nicht gelesen werden.', 'warning');
-        };
-
-        reader.readAsDataURL(file);
+      const empty = (i, account = "Jonah") => ({
+        id: i + "_" + Math.random().toString(36).slice(2, 7),
+        account, done: false, photos: [], note: "", title: "", price: "",
+        brand: "", size: "", condition: "Sehr gut", category: "", color: "", style: "Streetwear", text: ""
       });
-    }
 
-    /**
-     * Fügt ein Foto direkt auf der Seite hinzu, analysiert Farben/Format und generiert
-     * sofort das vollständige Listing.
-     */
-    function addPhotoDataUrlToPage(dataUrl, labelName) {
-      const imgEl = new Image();
-      imgEl.onload = function () {
-        const analysis = extractVisionAnalysis(imgEl);
-        const currentNote = document.getElementById('quickNoteInput').value.trim();
-        const baseName = state.fileName || labelName || '';
-        if (!state.fileName && labelName) {
-          state.fileName = labelName;
-        }
-
-        const photoEntry = {
-          dataUrl,
-          label: labelName,
-          aspectLabel: analysis.aspectLabel,
-          colors: analysis.colors,
-        };
-
-        state.photos.push(photoEntry);
-        state.activePhotoIndex = state.photos.length - 1;
-        state.aspectLabel = analysis.aspectLabel;
-        state.detectedColors = analysis.colors;
-
-        const generated = generateListingData({
-          fileName: baseName,
-          note: currentNote,
-          detectedColors: state.detectedColors,
-        });
-
-        let activeItem = state.items.find((x) => x.id === state.activeId);
-        if (!activeItem) {
-          if (state.items.length >= MAX_BATCH_ITEMS) {
-            showStatus(`Stapel-Limit von ${MAX_BATCH_ITEMS} Artikeln erreicht — Foto auf aktuellem Teil abgelegt.`, 'info');
-            activeItem = state.items[state.items.length - 1];
-            state.activeId = activeItem.id;
-          } else {
-            const newId = `item_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-            activeItem = {
-              id: newId,
-              fileName: state.fileName,
-              photos: [],
-              activePhotoIndex: 0,
-              aspectLabel: state.aspectLabel,
-              detectedColors: state.detectedColors,
-              note: currentNote,
-              done: false,
-              title: generated.title,
-              category: generated.category,
-              brand: generated.brand,
-              size: generated.size,
-              condition: generated.condition,
-              color: generated.color,
-              price: generated.price,
-              description: generated.description,
-            };
-            state.items.push(activeItem);
-            state.activeId = newId;
-          }
-        }
-
-        activeItem.photos = [...state.photos];
-        activeItem.activePhotoIndex = state.activePhotoIndex;
-        activeItem.aspectLabel = state.aspectLabel;
-        activeItem.detectedColors = state.detectedColors;
-        activeItem.fileName = state.fileName;
-        activeItem.done = false;
-
-        if (!document.getElementById('listingTitle').value.trim() || state.photos.length === 1) {
-          activeItem.title = generated.title;
-          activeItem.category = generated.category;
-          activeItem.brand = generated.brand;
-          activeItem.size = generated.size;
-          activeItem.condition = generated.condition;
-          activeItem.color = generated.color;
-          activeItem.price = generated.price;
-          activeItem.description = generated.description;
-          applyItemToForm(activeItem);
-        }
-
-        renderPhotoPreviewAndGallery();
-        renderVisionCues();
-        renderProductStrip();
-        showStatus(`Foto auf der Seite (${state.photos.length} ${state.photos.length === 1 ? 'Foto' : 'Fotos'}) — Listing fertig.`, 'success');
+      const load = () => {
+        try {
+          const d = JSON.parse(localStorage.getItem(KEY) || "null");
+          if (d && Array.isArray(d.items) && d.items.length === MAX) return d;
+        } catch {}
+        return { activeAccount: "Jonah", idx: 0, open: true, endpoint: "", items: Array.from({ length: MAX }, (_, i) => empty(i)) };
       };
 
-      imgEl.src = dataUrl;
-    }
+      let state = load();
+      let stream = null;
+      const $ = (id) => document.getElementById(id);
+      const item = () => state.items[state.idx];
 
-    /**
-     * Analysiert Bildformat und dominante Farben komplett lokal über Canvas.
-     */
-    function extractVisionAnalysis(imgEl) {
-      try {
-        const canvas = document.getElementById('analysisCanvas');
-        const ctx = canvas.getContext('2d', { willReadFrequently: true });
-        const natW = imgEl.naturalWidth || 400;
-        const natH = imgEl.naturalHeight || 400;
-
-        let aspectLabel = `Quadratisch (${natW}×${natH})`;
-        const ratio = natW / natH;
-        if (ratio > 1.15) {
-          aspectLabel = `Querformat (${natW}×${natH})`;
-        } else if (ratio < 0.85) {
-          aspectLabel = `Hochformat (${natW}×${natH})`;
-        }
-
-        const sampleSize = 48;
-        canvas.width = sampleSize;
-        canvas.height = sampleSize;
-        ctx.drawImage(imgEl, 0, 0, sampleSize, sampleSize);
-
-        const data = ctx.getImageData(0, 0, sampleSize, sampleSize).data;
-        const buckets = new Map();
-
-        for (let i = 0; i < data.length; i += 4) {
-          const alpha = data[i + 3];
-          if (alpha < 128) continue;
-
-          const r = Math.min(255, Math.round(data[i] / 32) * 32);
-          const g = Math.min(255, Math.round(data[i + 1] / 32) * 32);
-          const b = Math.min(255, Math.round(data[i + 2] / 32) * 32);
-          const key = `${r},${g},${b}`;
-          buckets.set(key, (buckets.get(key) || 0) + 1);
-        }
-
-        const sorted = [...buckets.entries()]
-          .sort((a, b) => b[1] - a[1])
-          .slice(0, 3)
-          .map(([rgbStr]) => {
-            const [r, g, b] = rgbStr.split(',').map(Number);
-            return {
-              rgb: `rgb(${r}, ${g}, ${b})`,
-              label: rgbToGermanColor(r, g, b),
-            };
-          });
-
-        const uniqueLabels = [];
-        const colors = [];
-        for (const item of sorted) {
-          if (!uniqueLabels.includes(item.label)) {
-            uniqueLabels.push(item.label);
-            colors.push(item);
-          }
-        }
-
-        return {
-          aspectLabel,
-          colors: colors.length > 0 ? colors : [{ rgb: '#64748b', label: 'Mehrfarbig' }],
-        };
-      } catch (err) {
-        return {
-          aspectLabel: 'Bild geladen',
-          colors: [{ rgb: '#64748b', label: 'Gemischt' }],
-        };
-      }
-    }
-
-    function rgbToGermanColor(r, g, b) {
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      const brightness = (r + g + b) / 3;
-      const saturation = max - min;
-
-      if (brightness < 45) return 'Schwarz';
-      if (brightness > 222 && saturation < 35) return 'Weiß';
-      if (saturation < 28) return brightness > 130 ? 'Hellgrau' : 'Grau';
-
-      if (r >= g && r >= b) {
-        if (g > 150 && b < 90) return 'Gelb / Gold';
-        if (g > 85 && b < 85) return 'Orange / Braun';
-        if (b > 110) return 'Rosa / Lila';
-        return 'Rot';
-      }
-      if (g >= r && g >= b) {
-        if (b > 120) return 'Türkis / Petrol';
-        return 'Grün';
-      }
-      if (b >= r && b >= g) {
-        if (r > 110) return 'Lila / Violett';
-        return brightness < 95 ? 'Dunkelblau' : 'Blau';
-      }
-      return 'Mehrfarbig';
-    }
-
-    /**
-     * Aktualisiert Hauptvorschau und Miniatur-Streifen der auf der Seite gesammelten Fotos.
-     */
-    function renderPhotoPreviewAndGallery() {
-      const imgEl = document.getElementById('previewImage');
-      const emptyEl = document.getElementById('emptyDropContent');
-      const galleryEl = document.getElementById('itemPhotoGallery');
-      const countEl = document.getElementById('itemPhotoCount');
-
-      countEl.textContent = `${state.photos.length} ${state.photos.length === 1 ? 'Foto' : 'Fotos'}`;
-
-      if (state.photos.length === 0) {
-        imgEl.src = '';
-        imgEl.classList.add('hidden');
-        emptyEl.classList.remove('hidden');
-        galleryEl.innerHTML = '<span class="text-xs text-slate-400">Noch keine Fotos aufgenommen.</span>';
-        return;
-      }
-
-      const safeIndex = Math.min(Math.max(0, state.activePhotoIndex), state.photos.length - 1);
-      state.activePhotoIndex = safeIndex;
-      const activePhoto = state.photos[safeIndex];
-
-      imgEl.src = activePhoto.dataUrl;
-      imgEl.classList.remove('hidden');
-      emptyEl.classList.add('hidden');
-
-      galleryEl.innerHTML = '';
-      state.photos.forEach((photo, idx) => {
-        const thumb = document.createElement('img');
-        thumb.src = photo.dataUrl;
-        thumb.alt = `Foto ${idx + 1}`;
-        thumb.onclick = (ev) => {
-          ev.stopPropagation();
-          state.activePhotoIndex = idx;
-          state.aspectLabel = photo.aspectLabel;
-          state.detectedColors = photo.colors;
-          renderPhotoPreviewAndGallery();
-          renderVisionCues();
-        };
-        thumb.className = [
-          'h-14 w-14 rounded-xl object-cover shrink-0 cursor-pointer border transition',
-          idx === safeIndex
-            ? 'border-teal-500 ring-2 ring-teal-500/30'
-            : 'border-slate-200 dark:border-slate-800 opacity-75 hover:opacity-100',
-        ].join(' ');
-        galleryEl.appendChild(thumb);
-      });
-    }
-
-    function renderVisionCues() {
-      document.getElementById('aspectBadge').textContent = state.aspectLabel;
-      const box = document.getElementById('colorSwatches');
-      box.innerHTML = '';
-
-      if (state.photos.length === 0 || state.detectedColors.length === 0) {
-        box.innerHTML = '<span>Noch kein Foto analysiert — nimm ein Bild auf, um Farben &amp; Details automatisch zu erkennen.</span>';
-        return;
-      }
-
-      state.detectedColors.forEach((c) => {
-        const pill = document.createElement('span');
-        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-200 font-medium';
-
-        const dot = document.createElement('span');
-        dot.className = 'h-3 w-3 rounded-full border border-black/15 dark:border-white/20 shrink-0';
-        dot.style.backgroundColor = c.rgb;
-
-        const txt = document.createElement('span');
-        txt.textContent = c.label;
-
-        pill.appendChild(dot);
-        pill.appendChild(txt);
-        box.appendChild(pill);
-      });
-    }
-
-    /**
-     * Erzeugt automatisch Titel, Details, Preisvorschlag und strukturierte Beschreibung.
-     */
-    function generateListingData({ fileName = '', note = '', detectedColors = [] }) {
-      const combinedText = `${fileName} ${note}`.trim();
-      const lower = combinedText.toLowerCase();
-
-      let brand = '';
-      for (const b of KNOWN_BRANDS) {
-        if (lower.includes(b.toLowerCase())) {
-          brand = b === 'Levis' ? 'Levi\'s' : (b === 'North Face' ? 'The North Face' : b);
-          break;
-        }
-      }
-
-      let category = 'Mode & Bekleidung';
-      let itemNoun = 'Artikel';
-      let basePrice = 15;
-
-      for (const rule of CATEGORY_RULES) {
-        if (rule.keywords.some((kw) => new RegExp(`\\b${escapeRegExp(kw)}\\b`, 'i').test(lower) || lower.includes(kw))) {
-          category = rule.category;
-          itemNoun = rule.itemNoun;
-          basePrice = rule.basePrice;
-          break;
-        }
-      }
-
-      let size = 'Nicht angegeben';
-      const sizeMatch =
-        note.match(/\b(XXS|XS|S|M|L|XL|XXL|3XL)\b/i) ||
-        combinedText.match(/\b(?:gr\.?|größe|size)?\s*(3[4-9]|4[0-6])\b/i) ||
-        combinedText.match(/\b(XXS|XS|S|M|L|XL|XXL)\b/i);
-      if (sizeMatch) {
-        size = (sizeMatch[1] || sizeMatch[0]).toUpperCase();
-      }
-
-      let condition = 'Sehr gut';
-      if (/\b(neu mit etikett|nwt|brandneu|ovp)\b/i.test(lower)) {
-        condition = 'Neu mit Etikett';
-      } else if (/\b(neu ohne etikett|wie neu|neuwertig)\b/i.test(lower)) {
-        condition = 'Neu ohne Etikett';
-      } else if (/\b(fleck|riss|loch|mangel|gebraucht|defekt|abnutzung)\b/i.test(lower)) {
-        condition = 'Zufriedenstellend (Hinweis beachten)';
-      } else if (/\b(gut)\b/i.test(lower)) {
-        condition = 'Gut';
-      }
-
-      const primaryColor = detectedColors[0]?.label || 'Klassisch';
-      const colorListText = detectedColors.map((c) => c.label).join(', ') || primaryColor;
-
-      let price = `${basePrice},00`;
-      const priceMatch = note.match(/(\d{1,3}(?:[.,]\d{1,2})?)\s*€?/);
-      if (priceMatch) {
-        const parsed = parseFloat(priceMatch[1].replace(',', '.'));
-        if (!Number.isNaN(parsed) && parsed > 0) {
-          price = parsed.toFixed(2).replace('.', ',');
-        }
-      }
-
-      const titleParts = [];
-      if (brand) titleParts.push(brand);
-      if (fileName && !/^(img|dsc|pxl|photo|image|screenshot|whatsapp|scan|kamera)[ _-]?\d*/i.test(fileName)) {
-        titleParts.push(fileName);
-      } else {
-        if (primaryColor !== 'Schwarz' && primaryColor !== 'Weiß' && primaryColor !== 'Hellgrau' && primaryColor !== 'Grau') {
-          titleParts.push(primaryColor);
-        }
-        titleParts.push(itemNoun);
-      }
-      if (size !== 'Nicht angegeben') {
-        titleParts.push(`Gr. ${size}`);
-      }
-      if (condition === 'Neu mit Etikett') {
-        titleParts.push('Neu');
-      }
-
-      const finalTitle = titleParts
-        .filter((v, idx, arr) => arr.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === idx)
-        .join(' · ')
-        .slice(0, 95);
-
-      const descLines = [
-        `${finalTitle || itemNoun} (${condition}).`,
-        '',
-        `• Kategorie: ${category}`,
-        brand ? `• Marke: ${brand}` : null,
-        size !== 'Nicht angegeben' ? `• Größe: ${size}` : '• Größe: Bitte ggf. ergänzen',
-        `• Farbe: ${colorListText}`,
-        `• Zustand: ${condition}`,
-        note ? `• Besonderheiten: ${note}` : null,
-        '',
-        'Versand erfolgt zügig und sicher verpackt. Privatverkauf ohne Rücknahme oder Gewährleistung.',
-        `#${itemNoun.toLowerCase().replace(/[^a-z0-9äöüß]/gi, '')} #vinted #secondhand #mode${brand ? ' #' + brand.toLowerCase().replace(/[^a-z0-9]/gi, '') : ''}`,
-      ].filter((line) => line !== null);
-
-      return {
-        title: finalTitle,
-        category,
-        brand: brand || 'Unbekannt / Ohne Marke',
-        size,
-        condition,
-        color: colorListText,
-        price,
-        description: descLines.join('\n'),
+      const toast = (m) => {
+        const el = $("toast");
+        el.textContent = m;
+        el.classList.add("show");
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove("show"), 1900);
       };
-    }
 
-    /**
-     * Aktualisiert das Listing sofort, wenn ein optionaler Hinweis eingegeben wird.
-     */
-    function handleQuickNoteInput() {
-      const note = document.getElementById('quickNoteInput').value;
-      const generated = generateListingData({
-        fileName: state.fileName,
-        note: note.trim(),
-        detectedColors: state.detectedColors,
-      });
+      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("Speicher voll"); } };
 
-      document.getElementById('listingTitle').value = generated.title;
-      document.getElementById('specCategory').value = generated.category;
-      document.getElementById('specBrand').value = generated.brand;
-      document.getElementById('specSize').value = generated.size;
-      document.getElementById('specCondition').value = generated.condition;
-      document.getElementById('specColor').value = generated.color;
-      document.getElementById('specPrice').value = generated.price;
-      document.getElementById('listingDescription').value = generated.description;
+      const estPrice = (it) => {
+        let p = (CATS.find(c => c.l.toLowerCase() === (it.category || "").toLowerCase())?.p) || 15;
+        if (it.brand) p += PREMIUM.has(it.brand) ? 7 : 3;
+        if (it.condition === "Neu mit Etikett") p += 6;
+        else if (it.condition === "Neu ohne Etikett") p += 3;
+        else if (it.condition === "Gut") p -= 2;
+        return String(Math.max(5, p));
+      };
 
-      syncActiveItemFromForm(note);
-    }
+      const parseNote = (it) => {
+        const raw = (it.note || "").trim();
+        if (!raw) return;
+        const low = raw.toLowerCase();
+        const pm = raw.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur)?(?=\s|$|,)/i);
+        if (pm) it.price = pm[1].replace(",", ".");
+        const sm = raw.match(/(?:gr\.?|size)?\s*\b(xxs|xs|s|m|l|xl|xxl|\d{2})\b/i);
+        if (sm) it.size = sm[1].toUpperCase();
+        if (low.includes("etikett")) it.condition = "Neu mit Etikett";
+        else if (low.includes("neu")) it.condition = "Neu ohne Etikett";
+        for (const b of BRANDS) if (low.includes(b.toLowerCase())) { it.brand = b; break; }
+        for (const c of CATS) if (c.k.some(k => low.includes(k))) { it.category = c.l; break; }
+        for (const s of STYLES) if (s.k.some(k => low.includes(k))) { it.style = s.l; break; }
+        const parts = [it.brand, it.style, it.category, it.size ? "Gr. " + it.size : ""].filter(Boolean);
+        it.title = parts.length >= 2 ? parts.join(" ") : raw.split(",")[0].trim().slice(0, 60);
+      };
 
-    /**
-     * Übernimmt ein Artikel-Objekt in die Formularfelder.
-     */
-    function applyItemToForm(item) {
-      document.getElementById('quickNoteInput').value = item.note || '';
-      document.getElementById('listingTitle').value = item.title || '';
-      document.getElementById('specCategory').value = item.category || '';
-      document.getElementById('specBrand').value = item.brand || '';
-      document.getElementById('specSize').value = item.size || '';
-      document.getElementById('specCondition').value = item.condition || '';
-      document.getElementById('specColor').value = item.color || '';
-      document.getElementById('specPrice').value = item.price || '';
-      document.getElementById('listingDescription').value = item.description || '';
-    }
-
-    /**
-     * Synchronisiert Änderungen aus den Feldern zurück ins aktive Stapel-Teil.
-     */
-    function syncActiveItemFromForm(explicitNote = null) {
-      if (!state.activeId) return;
-      const item = state.items.find((x) => x.id === state.activeId);
-      if (!item) return;
-
-      item.note = explicitNote !== null ? explicitNote : document.getElementById('quickNoteInput').value;
-      item.title = document.getElementById('listingTitle').value;
-      item.category = document.getElementById('specCategory').value;
-      item.brand = document.getElementById('specBrand').value;
-      item.size = document.getElementById('specSize').value;
-      item.condition = document.getElementById('specCondition').value;
-      item.color = document.getElementById('specColor').value;
-      item.price = document.getElementById('specPrice').value;
-      item.description = document.getElementById('listingDescription').value;
-
-      renderProductStrip();
-    }
-
-    /**
-     * Wählt ein Produkt aus der Produkt-Leiste aus.
-     */
-    function selectBatchItem(itemId) {
-      const item = state.items.find((x) => x.id === itemId);
-      if (!item) return;
-
-      state.activeId = item.id;
-      state.fileName = item.fileName || '';
-      state.photos = Array.isArray(item.photos) ? [...item.photos] : [];
-      state.activePhotoIndex = item.activePhotoIndex || 0;
-      state.aspectLabel = item.aspectLabel || 'Bild geladen';
-      state.detectedColors = item.detectedColors || [];
-
-      applyItemToForm(item);
-      renderPhotoPreviewAndGallery();
-      renderVisionCues();
-      renderProductStrip();
-    }
-
-    /**
-     * Rendert die Produkt-Leiste ohne störende Checkboxen.
-     */
-    function renderProductStrip() {
-      const strip = document.getElementById('productStrip');
-      const badge = document.getElementById('batchCountBadge');
-      const progressText = document.getElementById('batchProgressText');
-
-      const total = state.items.length;
-      const doneCount = state.items.filter((x) => x.done).length;
-
-      badge.textContent = `${total} / ${MAX_BATCH_ITEMS} im Stapel`;
-      progressText.textContent = total === 0
-        ? 'Noch keine Artikel auf der Seite'
-        : `${doneCount} von ${total} abgeschickt`;
-
-      if (total === 0) {
-        strip.innerHTML = `
-          <div class="flex-1 rounded-2xl border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-950/50 px-4 py-6 text-center text-xs sm:text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center">
-            Drücke unten auf „Kamera“ oder ziehe Fotos direkt hierher — jedes Teil erscheint sofort auf der Seite.
-          </div>
-        `;
-        return;
-      }
-
-      strip.innerHTML = '';
-      state.items.forEach((item, index) => {
-        const isActive = item.id === state.activeId;
-        const firstPhoto = (item.photos && item.photos[0] && item.photos[0].dataUrl) || '';
-
-        const card = document.createElement('div');
-        card.onclick = () => selectBatchItem(item.id);
-        card.className = [
-          'shrink-0 w-56 sm:w-64 rounded-2xl border p-2.5 transition cursor-pointer flex items-center gap-3 select-none',
-          isActive
-            ? 'border-teal-500 bg-teal-500/5 dark:bg-teal-500/10 ring-2 ring-teal-500/25'
-            : item.done
-              ? 'border-emerald-500/40 bg-emerald-50/50 dark:bg-emerald-950/20 opacity-80'
-              : 'border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 hover:border-slate-300 dark:hover:border-slate-700',
-        ].join(' ');
-
-        if (firstPhoto) {
-          const thumb = document.createElement('img');
-          thumb.src = firstPhoto;
-          thumb.alt = item.title || `Artikel ${index + 1}`;
-          thumb.className = 'h-16 w-16 rounded-xl object-cover shrink-0 border border-black/10 dark:border-white/10';
-          card.appendChild(thumb);
-        }
-
-        const info = document.createElement('div');
-        info.className = 'min-w-0 flex-1';
-
-        const topRow = document.createElement('div');
-        topRow.className = 'flex items-center justify-between gap-1.5';
-
-        const tag = document.createElement('span');
-        tag.className = item.done
-          ? 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-          : 'text-[10px] font-semibold px-1.5 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300';
-        tag.textContent = item.done ? 'Abgeschickt' : `#${index + 1} · ${item.price || '—'} €`;
-
-        const quickSendBtn = document.createElement('button');
-        quickSendBtn.type = 'button';
-        quickSendBtn.onclick = (ev) => {
-          ev.stopPropagation();
-          sendItemById(item.id);
+      const detectColor = (src) => new Promise((res) => {
+        const img = new Image();
+        img.onload = () => {
+          const c = document.createElement("canvas");
+          c.width = 40; c.height = 40;
+          const ctx = c.getContext("2d");
+          ctx.drawImage(img, 0, 0, 40, 40);
+          const { data } = ctx.getImageData(0, 0, 40, 40);
+          let r = 0, g = 0, b = 0, n = 0;
+          for (let i = 0; i < data.length; i += 16) {
+            if (data[i + 3] < 128) continue;
+            r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
+          }
+          if (!n) return res("Mix");
+          r /= n; g /= n; b /= n;
+          const max = Math.max(r, g, b), min = Math.min(r, g, b), sat = max ? (max - min) / max : 0;
+          if (max < 55) return res("Schwarz");
+          if (min > 205 && sat < 0.14) return res("Weiß");
+          if (sat < 0.16) return res(max > 135 ? "Grau" : "Anthrazit");
+          if (r > 165 && g > 125 && b < 105) return res("Beige");
+          if (r > 130 && g < 95 && b < 80) return res("Braun");
+          if (r >= g && r >= b) return res(g > 135 ? "Gelb" : g > 85 ? "Orange" : "Rot");
+          if (g > r && g >= b) return res("Grün");
+          res(r > 120 ? "Lila" : "Blau");
         };
-        quickSendBtn.className = 'text-[11px] font-semibold px-2 py-1 rounded-lg bg-teal-600 hover:bg-teal-500 text-white transition cursor-pointer shrink-0';
-        quickSendBtn.textContent = 'Abschicken';
-
-        topRow.appendChild(tag);
-        topRow.appendChild(quickSendBtn);
-
-        const titleEl = document.createElement('p');
-        titleEl.className = 'mt-1 text-xs font-semibold text-slate-800 dark:text-slate-100 truncate';
-        titleEl.textContent = item.title || 'Unbenanntes Teil';
-
-        info.appendChild(topRow);
-        info.appendChild(titleEl);
-        card.appendChild(info);
-        strip.appendChild(card);
+        img.onerror = () => res("Mix");
+        img.src = src;
       });
-    }
 
-    function clearBatch() {
-      stopLiveCamera();
-      state.items = [];
-      startNextItem(false);
-      renderProductStrip();
-      showStatus('Stapel geleert — bereit für neue Kamera-Fotos.', 'info');
-    }
-
-    function escapeRegExp(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    }
-
-    function buildPayloadFromItem(item) {
-      return [
-        `Titel: ${(item.title || '').trim()}`,
-        `Preis: ${(item.price || '').trim()} €`,
-        `Kategorie: ${(item.category || '').trim()} | Marke: ${(item.brand || '').trim()} | Größe: ${(item.size || '').trim()} | Zustand: ${(item.condition || '').trim()} | Farbe: ${(item.color || '').trim()}`,
-        '',
-        (item.description || '').trim(),
-      ].join('\n');
-    }
-
-    function buildFullListingPayload() {
-      return buildPayloadFromItem({
-        title: document.getElementById('listingTitle').value,
-        price: document.getElementById('specPrice').value,
-        category: document.getElementById('specCategory').value,
-        brand: document.getElementById('specBrand').value,
-        size: document.getElementById('specSize').value,
-        condition: document.getElementById('specCondition').value,
-        color: document.getElementById('specColor').value,
-        description: document.getElementById('listingDescription').value,
+      const compress = (file) => new Promise((res, rej) => {
+        const rd = new FileReader();
+        rd.onerror = rej;
+        rd.onload = () => {
+          const img = new Image();
+          img.onerror = rej;
+          img.onload = () => {
+            const maxS = 1100;
+            let { width: w, height: h } = img;
+            if (w > h && w > maxS) { h = Math.round(h * maxS / w); w = maxS; }
+            else if (h >= w && h > maxS) { w = Math.round(w * maxS / h); h = maxS; }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            res(c.toDataURL("image/jpeg", 0.8));
+          };
+          img.src = rd.result;
+        };
+        rd.readAsDataURL(file);
       });
-    }
 
-    /**
-     * Kopiert Text zuverlässig im Browser (inkl. Fallback für iFrame/ältere Browser).
-     */
-    function copyTextToClipboard(text) {
-      if (!text) return;
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-          navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
-        } else {
-          fallbackCopy(text);
+      const buildText = (it) => {
+        const title = it.title.trim() || [it.brand, it.category].filter(Boolean).join(" ") || "Artikel";
+        const tags = ["#Vinted","#VintedDeutschland","#SecondHand","#Vintage","#Y2K","#Streetwear"];
+        for (const v of [it.brand, it.category, it.style, it.color]) {
+          const clean = (v || "").replace(/[^a-zA-Z0-9äöüÄÖÜß]/g, "");
+          if (clean && clean !== "Mix") tags.push("#" + clean);
         }
-      } catch (err) {
-        fallbackCopy(text);
-      }
-    }
+        return [
+          title, "",
+          `Gepflegtes ${it.category || "Teil"} aus meinem Kleiderschrank – unkompliziert kombinierbar.`, "",
+          `• Marke: ${it.brand || "Keine Angabe"}`,
+          `• Größe: ${it.size || "Siehe Foto"}`,
+          `• Zustand: ${it.condition}`,
+          `• Farbe: ${it.color || "Siehe Foto"}`,
+          it.price ? `• Preis: ${it.price} €` : `• Preisvorschlag willkommen`, "",
+          `Paketpreise möglich · Privatverkauf · schneller Versand.`, "",
+          Array.from(new Set(tags)).slice(0, 12).join(" ")
+        ].join("\n");
+      };
 
-    function fallbackCopy(text) {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.setAttribute('readonly', '');
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-      } catch (err) {
-        // Ignorieren, falls Zwischenablage blockiert ist
-      }
-    }
+      const render = () => {
+        const it = item();
+        $("acc-Jonah").classList.toggle("active", state.activeAccount === "Jonah");
+        $("acc-Mats").classList.toggle("active", state.activeAccount === "Mats");
+        $("note").value = it.note;
+        $("title").value = it.title;
+        $("price").value = it.price;
+        $("brand").value = it.brand;
+        $("size").value = it.size;
+        $("condition").value = it.condition;
+        $("category").value = it.category;
+        $("color").value = it.color;
+        $("style").value = it.style;
+        $("endpoint").value = state.endpoint || "";
+        if (!it.text) it.text = buildText(it);
+        $("out").value = it.text;
+        $("opt-open").checked = state.open !== false;
+        $("slot-pill").textContent = `Artikel ${state.idx + 1} · ${it.done ? "Erledigt" : "Offen"}`;
+        $("btn-mark").textContent = it.done ? "Offen" : "Erledigt";
 
-    function copySingleField(elementId, label) {
-      const el = document.getElementById(elementId);
-      if (!el || !el.value.trim()) {
-        showStatus(`${label} ist noch leer.`, 'warning');
-        return;
-      }
-      copyTextToClipboard(el.value.trim());
-      showStatus(`${label} in die Zwischenablage kopiert.`, 'success');
-    }
+        const used = state.items.filter(x => x.photos.length || x.title || x.note).length;
+        $("sub-status").textContent = `${state.activeAccount} · Stapel ${used}/${MAX}`;
 
-    /**
-     * "Fertig"-Button: Aktualisiert und sichert das Listing sofort auf der Seite.
-     */
-    function handleFinishClick() {
-      if (state.photos.length === 0 && !document.getElementById('listingTitle').value.trim()) {
-        showStatus('Mach zuerst ein Foto oder trage kurz einen Hinweis ein.', 'warning');
-        return;
-      }
-
-      handleQuickNoteInput();
-      syncActiveItemFromForm();
-      showStatus('Listing ist fertig auf der Seite — jetzt auf „Abschicken / Hochladen“ drücken.', 'success');
-    }
-
-    function sendItemById(itemId) {
-      const item = state.items.find((x) => x.id === itemId);
-      if (!item) return;
-
-      if (item.id === state.activeId) {
-        syncActiveItemFromForm();
-      }
-
-      item.done = true;
-      copyTextToClipboard(buildPayloadFromItem(item));
-
-      const openVinted = document.getElementById('openVintedOnUpload').checked;
-      if (openVinted) {
-        window.open('https://www.vinted.de/items/new', '_blank', 'noopener,noreferrer');
-      }
-
-      renderProductStrip();
-      showStatus(
-        `„${item.title || 'Artikel'}“ (${state.account}) automatisch kopiert & als erledigt markiert${openVinted ? ' · Vinted geöffnet' : ''}.`,
-        'success'
-      );
-    }
-
-    /**
-     * 1-Klick-"Abschicken / Hochladen": Kopiert automatisch im Hintergrund, markiert erledigt
-     * und öffnet Vinted in einem neuen Tab.
-     */
-    function handleUploadClick() {
-      const title = document.getElementById('listingTitle').value.trim();
-      if (!title && state.photos.length === 0) {
-        showStatus('Nimm zuerst ein Foto auf oder gib einen Artikel ein.', 'warning');
-        return;
-      }
-
-      syncActiveItemFromForm();
-      if (state.activeId) {
-        const activeItem = state.items.find((x) => x.id === state.activeId);
-        if (activeItem) {
-          activeItem.done = true;
-          renderProductStrip();
-        }
-      }
-
-      copyTextToClipboard(buildFullListingPayload());
-
-      const openVinted = document.getElementById('openVintedOnUpload').checked;
-      if (openVinted) {
-        window.open('https://www.vinted.de/items/new', '_blank', 'noopener,noreferrer');
-      }
-
-      showStatus(
-        `„${title || 'Artikel'}“ (${state.account}) automatisch in die Zwischenablage kopiert & markiert${openVinted ? ' · Vinted in neuem Tab geöffnet' : ''}.`,
-        'success'
-      );
-    }
-
-    /**
-     * Bereitet die Seite für den nächsten Artikel vor, ohne bestehende Stapel-Teile zu löschen.
-     */
-    function startNextItem(keepBanner = false) {
-      state.activeId = null;
-      state.fileName = '';
-      state.aspectLabel = 'Wartet auf Foto';
-      state.detectedColors = [];
-      state.photos = [];
-      state.activePhotoIndex = 0;
-
-      document.getElementById('cameraInput').value = '';
-      document.getElementById('fileInput').value = '';
-      document.getElementById('quickNoteInput').value = '';
-
-      renderPhotoPreviewAndGallery();
-      renderVisionCues();
-
-      ['listingTitle', 'specCategory', 'specBrand', 'specSize', 'specCondition', 'specColor', 'specPrice', 'listingDescription']
-        .forEach((id) => {
-          document.getElementById(id).value = '';
+        $("thumbs").innerHTML = "";
+        it.photos.forEach((src, i) => {
+          const d = document.createElement("div");
+          d.className = "thumb";
+          d.innerHTML = `<img src="${src}" alt="" /><button type="button">×</button>`;
+          d.querySelector("button").onclick = () => { it.photos.splice(i, 1); save(); render(); };
+          $("thumbs").appendChild(d);
         });
 
-      renderProductStrip();
+        $("stack").innerHTML = "";
+        state.items.forEach((x, i) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "slot" + (i === state.idx ? " active" : "") + (x.done ? " done" : "");
+          b.innerHTML = `
+            <div class="slot-img">${x.photos[0] ? `<img src="${x.photos[0]}" alt="" />` : `#${i + 1}`}</div>
+            <div class="slot-name">${x.title || x.note || `Artikel ${i + 1}`}</div>
+            <div class="slot-foot"><span>${x.price ? x.price + "€" : x.photos.length + " Foto"}</span><span>${x.done ? "✓" : x.account[0]}</span></div>
+          `;
+          b.onclick = () => { state.idx = i; save(); render(); };
+          $("stack").appendChild(b);
+        });
+      };
 
-      if (!keepBanner) {
-        showStatus('Bereit für die nächsten Kamera-Fotos auf der Seite.', 'info');
-      }
-    }
+      const stopCam = () => {
+        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+        $("cam").classList.remove("open");
+      };
 
-    function showStatus(message, type = 'info') {
-      const banner = document.getElementById('statusBanner');
-      const dot = document.getElementById('statusDot');
-      const text = document.getElementById('statusText');
+      const finishPhotos = async () => {
+        stopCam();
+        const it = item();
+        it.account = state.activeAccount;
+        parseNote(it);
+        if (it.photos.length && !it.color) it.color = await detectColor(it.photos[it.photos.length - 1]);
 
-      text.textContent = message;
-      banner.classList.remove(
-        'hidden',
-        'bg-teal-50', 'dark:bg-teal-950/50', 'border-teal-200', 'dark:border-teal-800', 'text-teal-900', 'dark:text-teal-100',
-        'bg-amber-50', 'dark:bg-amber-950/50', 'border-amber-200', 'dark:border-amber-800', 'text-amber-900', 'dark:text-amber-100',
-        'bg-slate-100', 'dark:bg-slate-900', 'border-slate-200', 'dark:border-slate-800', 'text-slate-800', 'dark:text-slate-200'
-      );
-      dot.classList.remove('bg-teal-500', 'bg-amber-500', 'bg-slate-500');
+        if (state.endpoint && it.photos.length) {
+          $("ai-pill").textContent = "KI…";
+          try {
+            const r = await fetch(state.endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ image: it.photos[0], quickNote: it.note })
+            });
+            if (r.ok) {
+              const d = await r.json();
+              for (const k of ["title","brand","category","size","condition","color","style","price"]) {
+                if (d[k]) it[k] = String(d[k]);
+              }
+              $("ai-pill").textContent = "KI";
+            } else $("ai-pill").textContent = "Lokal";
+          } catch { $("ai-pill").textContent = "Lokal"; }
+        }
 
-      if (type === 'success') {
-        banner.classList.add('bg-teal-50', 'dark:bg-teal-950/50', 'border-teal-200', 'dark:border-teal-800', 'text-teal-900', 'dark:text-teal-100');
-        dot.classList.add('bg-teal-500');
-      } else if (type === 'warning') {
-        banner.classList.add('bg-amber-50', 'dark:bg-amber-950/50', 'border-amber-200', 'dark:border-amber-800', 'text-amber-900', 'dark:text-amber-100');
-        dot.classList.add('bg-amber-500');
-      } else {
-        banner.classList.add('bg-slate-100', 'dark:bg-slate-900', 'border-slate-200', 'dark:border-slate-800', 'text-slate-800', 'dark:text-slate-200');
-        dot.classList.add('bg-slate-500');
-      }
-    }
+        if (!it.category) it.category = "Streetwear";
+        if (!it.price) it.price = estPrice(it);
+        if (!it.title) it.title = [it.brand, it.style, it.category, it.color].filter(Boolean).slice(0, 4).join(" ");
+        it.text = buildText(it);
+        save(); render();
+        toast("Auto-Fill fertig");
+      };
 
-    function hideStatus() {
-      document.getElementById('statusBanner').classList.add('hidden');
-    }
+      const copy = async (txt) => {
+        try { await navigator.clipboard.writeText(txt); return true; }
+        catch {
+          const ta = document.createElement("textarea");
+          ta.value = txt; document.body.appendChild(ta); ta.select();
+          const ok = document.execCommand("copy"); ta.remove(); return ok;
+        }
+      };
+
+      const addFiles = async (files) => {
+        const list = Array.from(files || []).filter(f => f.type.startsWith("image/"));
+        if (!list.length) return;
+        for (const f of list) item().photos.push(await compress(f));
+        save(); render();
+        toast(`${list.length} Foto(s) drin`);
+      };
+
+      $("acc-Jonah").onclick = () => { state.activeAccount = "Jonah"; item().account = "Jonah"; save(); render(); };
+      $("acc-Mats").onclick = () => { state.activeAccount = "Mats"; item().account = "Mats"; save(); render(); };
+      $("in-cam").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+      $("in-files").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
+      $("btn-done-photos").onclick = finishPhotos;
+      $("btn-cam-done").onclick = finishPhotos;
+      $("btn-cam-close").onclick = stopCam;
+
+      $("btn-live").onclick = async () => {
+        try {
+          stopCam();
+          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+          $("video").srcObject = stream;
+          $("cam").classList.add("open");
+        } catch { toast("Kamera nicht verfügbar"); }
+      };
+
+      $("btn-snap").onclick = () => {
+        if (!stream || !$("video").videoWidth) return;
+        const c = $("canvas");
+        c.width = $("video").videoWidth; c.height = $("video").videoHeight;
+        c.getContext("2d").drawImage($("video"), 0, 0, c.width, c.height);
+        c.toBlob(b => b && addFiles([b]), "image/jpeg", 0.85);
+      };
+
+      $("btn-dl").onclick = () => {
+        const ph = item().photos;
+        if (!ph.length) return toast("Keine Fotos");
+        ph.forEach((src, i) => {
+          const a = document.createElement("a");
+          a.href = src; a.download = `vinted_${state.idx + 1}_${i + 1}.jpg`;
+          document.body.appendChild(a); a.click(); a.remove();
+        });
+        toast("Gesichert");
+      };
+
+      $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("drag"); };
+      $("drop").ondragleave = () => $("drop").classList.remove("drag");
+      $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("drag"); addFiles(e.dataTransfer.files); };
+
+      $("note").oninput = () => {
+        const it = item(); it.note = $("note").value; parseNote(it);
+        if (!it.price) it.price = estPrice(it);
+        it.text = buildText(it); save(); render();
+      };
+
+      ["title","price","brand","size","condition","category","color","style"].forEach(id => {
+        $(id).oninput = () => {
+          const it = item(); it[id] = $(id).value;
+          it.text = buildText(it); save(); render();
+        };
+      });
+
+      $("endpoint").onchange = () => { state.endpoint = $("endpoint").value.trim(); save(); toast("Endpoint gespeichert"); };
+      $("out").oninput = () => { item().text = $("out").value; save(); };
+      $("btn-regen").onclick = () => { item().text = buildText(item()); save(); render(); toast("Neu generiert"); };
+
+      $("btn-copy-title").onclick = async () => { await copy($("title").value || $("out").value.split("\n")[0]); toast("Titel kopiert"); };
+      $("btn-copy-desc").onclick = async () => { await copy($("out").value.split("\n").slice(2).join("\n").trim()); toast("Text kopiert"); };
+
+      $("btn-mark").onclick = () => { item().done = !item().done; save(); render(); };
+      $("opt-open").onchange = () => { state.open = $("opt-open").checked; save(); };
+
+      $("btn-send").onclick = async () => {
+        const it = item();
+        await copy($("out").value);
+        it.done = true; save(); render();
+        if ($("opt-open").checked) window.open("https://www.vinted.de/items/new", "_blank", "noopener,noreferrer");
+        toast("Kopiert & abgehakt");
+      };
+
+      $("btn-next").onclick = () => {
+        const free = state.items.findIndex((x, i) => i !== state.idx && !x.photos.length && !x.title && !x.note);
+        state.idx = free !== -1 ? free : (state.idx + 1) % MAX;
+        save(); render();
+      };
+
+      $("btn-clear").onclick = () => {
+        state.items = Array.from({ length: MAX }, (_, i) => empty(i, state.activeAccount));
+        state.idx = 0; save(); render(); toast("Stapel geleert");
+      };
+
+      window.addEventListener("beforeunload", stopCam);
+      render();
+    })();
   </script>
 </body>
 </html>
