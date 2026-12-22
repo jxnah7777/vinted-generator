@@ -143,7 +143,7 @@
           </div>
           <div class="fields">
             <div><label>Titel</label><input id="fTitle" oninput="sync()" /></div>
-            <div><label>Marke</label><input id="fBrand" oninput="sync()" /></div>
+            <div><label>Marke (leer wenn unbekannt)</label><input id="fBrand" oninput="sync()" placeholder="leer lassen wenn unbekannt" /></div>
             <div><label>Farbe</label><input id="fColor" oninput="sync()" /></div>
             <div><label>Gr&ouml;&szlig;e</label><input id="fSize" oninput="sync()" /></div>
             <div>
@@ -157,14 +157,14 @@
               </select>
             </div>
             <div><label>Preis (&euro; – Resell mit Puffer)</label><input id="fPrice" oninput="sync()" /></div>
-            <div><label>Kategorie (kurz)</label><input id="fCat" oninput="sync()" placeholder="z. B. Zip-Hoodie / Jeans" /></div>
+            <div><label>Kategorie (nur Vinted-Feld)</label><input id="fCat" oninput="sync()" placeholder="erscheint nicht im Text" /></div>
             <div><label>Stil / Vibe (kurz)</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Archive / Cozy" /></div>
             <div class="full">
               <label>Ma&szlig;e (nur wenn explizit freigegeben)</label>
               <input id="fMeasures" oninput="sync()" placeholder="bleibt im Text aus, solange nicht freigegeben" />
               <label class="chk"><input type="checkbox" id="fShowMeasures" onchange="sync()" /> Ma&szlig;e in der Beschreibung anzeigen</label>
             </div>
-            <div class="full"><label>Besonderheiten / Hook-Details</label><textarea id="fNotes" oninput="sync()"></textarea></div>
+            <div class="full"><label>Besonderheiten / Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
           </div>
         </div>
       </div>
@@ -242,30 +242,32 @@
         emoji: '⚡💿',
         tag: '#unisex',
         hooks: [
-          '⚡💿 Echter Archive-Fund mit sofortigem Wiedererkennungswert – sitzt sauber und bringt direkt Leben in den Fit ✨🔥.',
-          '🛸✨ Wer auf seltene Cuts und ehrlichen Vintage-Vibe steht, bleibt hier hängen: starker Drop mit ordentlich Charakter 🎯🖤.',
-          '🧊🔥 Frisch aus der Rotation – entspannter Schnitt, angenehmer Stoff und mega easy zu kombinieren 👟💫.'
+          '⚡💿 Sauberer Archive-Fund mit entspanntem Schnitt – lässt sich easy kombinieren und macht direkt was her ✨.',
+          '🛸✨ Starker Retro-Vibe ohne viel Drumherum – perfekt, wenn du ein Teil suchst, das sofort sitzt 🔥.',
+          '🧊💫 Angenehmer Stoff und klarer Look – ideal für Alltag und Rotation 🖤.'
         ]
       },
       'Frauen': {
         emoji: '🪽✨',
         tag: '#damenmode',
         hooks: [
-          '🪽✨ Absoluter Y2K-Hingucker im angesagten Archive-Vibe! Schmeichelt der Silhouette und lässt sich mega zu Baby Tees, Zip Hoodies oder Chunky Boots kombinieren 💕🔥.',
-          '🧸🦋 So ein Piece, das man einmal sieht und direkt im Kopf behält: super weich, girly-clean im Detail und perfekt für eure Rotation 🤍🛍️.',
-          '💅🌸 Richtiges Statement-Teil mit Liebe zum Detail – macht Outfits sofort spannender und fühlt sich an wie ein Fund aus dem Lieblings-Store ✨💖.'
+          '🪽✨ Schöner Y2K-Vibe mit femininen Details – lässt sich super zu Baby Tees, Zip Hoodies oder Chunky Boots stylen 💕.',
+          '🧸🌸 Weicher Look mit genau der richtigen Portion Archive-Charme – sitzt entspannt und wirkt direkt hochwertig 🤍.',
+          '💅✨ Dezentes Statement-Piece für eure Rotation – macht Outfits sofort stimmiger, ohne überladen zu wirken 🦋.'
         ]
       },
       'Männer': {
         emoji: '🖤⛓️',
         tag: '#herrenmode',
         hooks: [
-          '🖤⛓️ Starker Archive-Cut mit klarer Kante – passt mühelos zu Baggy Denim, Workwear oder Sneakern und ballert im Alltag 🔥⚡.',
-          '🧢💿 Kein 0815-Teil: sauberer Fit, Retro-DNA und genau der richtige Mix aus lässig und auffällig 🧊👊.',
-          '🔥🛠️ Direkt aus dem Schrank in deine Rotation – sitzt stabil, wirkt hochwertig und macht den Look komplett 🖤✨.'
+          '🖤⛓️ Klarer Cut mit Retro-Note – passt entspannt zu Denim, Cargo oder Sneakern im Alltag 🔥.',
+          '🧢💿 Unkomplizierter Street- und Archive-Favorit mit sauberem Fall und gutem Tragegefühl ⚡.',
+          '🔥✨ Direkt aus dem Schrank in die Rotation – sitzt stabil und lässt sich vielseitig kombinieren 🖤.'
         ]
       }
     };
+
+    const UNKNOWN_RE = /^(unbekannt|unknown|keine\s*marke|ohne\s*marke|no\s*brand|n\/a|none|-|—)$/i;
 
     const makeEmptyItems = () => Array.from({length:9},()=>({
       img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
@@ -293,8 +295,14 @@
     function cleanField(val, maxLen = 90) {
       let s = String(val || '').replace(/```[a-z]*|```/g, ' ').replace(/\r?\n+/g, ' ').trim();
       s = s.replace(/(📌\s*Details|📲\s*FOLLOW-SPECIAL|🎁\s*Paketrabatte|Privatverkauf|#\w+).*/i, '').trim();
+      if (UNKNOWN_RE.test(s)) return '';
       if (s.length > maxLen) s = s.slice(0, maxLen).replace(/\s+\S*$/, '').trim();
       return s;
+    }
+
+    function cleanBrand(val) {
+      const s = cleanField(val, 40);
+      return (!s || UNKNOWN_RE.test(s)) ? '' : s;
     }
 
     function loadAccount(acc){
@@ -314,7 +322,7 @@
             items: Array.isArray(p.items) && p.items.length === 9 ? p.items.map(it => ({
               ...makeEmptyItems()[0], ...it,
               title: cleanField(it.title, 80),
-              brand: cleanField(it.brand, 40),
+              brand: cleanBrand(it.brand),
               color: cleanField(it.color, 45),
               size: cleanField(it.size, 20),
               cat: cleanField(it.cat, 45),
@@ -389,7 +397,7 @@
 
     function loadForm(){
       const it = currentItem();
-      fTitle.value=it.title||''; fBrand.value=it.brand||''; fColor.value=it.color||'';
+      fTitle.value=it.title||''; fBrand.value=cleanBrand(it.brand); fColor.value=it.color||'';
       fSize.value=it.size||''; fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||'';
       fCat.value=it.cat||''; fStyle.value=it.style||''; fMeasures.value=it.measures||'';
       fShowMeasures.checked=!!it.showMeasures; fNotes.value=it.notes||'';
@@ -401,7 +409,7 @@
 
     function sync(){
       const it = currentItem();
-      it.title=cleanField(fTitle.value,80); it.brand=cleanField(fBrand.value,40); it.color=cleanField(fColor.value,45);
+      it.title=cleanField(fTitle.value,80); it.brand=cleanBrand(fBrand.value); it.color=cleanField(fColor.value,45);
       it.size=cleanField(fSize.value,20); it.cond=fCond.value; it.price=fPrice.value.trim();
       it.cat=cleanField(fCat.value,45); it.style=cleanField(fStyle.value,65);
       it.measures=cleanField(fMeasures.value,70); it.showMeasures=!!fShowMeasures.checked;
@@ -427,7 +435,8 @@
 
     function makeTags(it, shuffle=false){
       const gTag = (GENDER_META[accData().gender] || GENDER_META['Neutral']).tag;
-      const extra=[it.brand,it.color,it.cat].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>2 && x.length<18);
+      const brand = cleanBrand(it.brand);
+      const extra=[brand,it.color].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>2 && x.length<18);
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
       return [...new Set([gTag,...extra,...pool])].slice(0,18).join(' ');
     }
@@ -435,8 +444,9 @@
     function formatTitle(it){
       const tpl = accData().titleTpl || '{Marke} {Titel}';
       const cleanedTpl = tpl.replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi, '');
+      const brand = cleanBrand(it.brand);
       const raw = (cleanedTpl || '{Marke} {Titel}')
-        .replace(/\{Marke\}/gi, it.brand || '')
+        .replace(/\{Marke\}/gi, brand)
         .replace(/\{Titel\}/gi, it.title || 'Piece')
         .replace(/\{Farbe\}/gi, it.color || '')
         .replace(/\s*·\s*(?=\s*·|$)/g, '')
@@ -449,25 +459,22 @@
 
     function dedupeListingText(text, it){
       let s = String(text || '').replace(/```[a-z]*|```/g,'').trim();
-      // Nur den ersten Listing-Block behalten, falls doppelt generiert
       const firstFollowIdx = s.indexOf('📲 FOLLOW-SPECIAL:');
       if (firstFollowIdx !== -1) {
         const secondFollowIdx = s.indexOf('📲 FOLLOW-SPECIAL:', firstFollowIdx + 20);
         if (secondFollowIdx !== -1) s = s.slice(0, secondFollowIdx).trim();
       }
-      // Keine Zielgruppe- oder Zustand-Zeile in der Beschreibung
-      s = s.replace(/^.*(Zielgruppe|Zustand)\s*:.*(?:\r?\n|$)/gim, '');
-      // Keine Maße, falls nicht explizit freigegeben
+      // Verbotene Zeilen aus der Beschreibung entfernen
+      s = s.replace(/^.*(Zielgruppe|Zustand|Kategorie)\s*:.*(?:\r?\n|$)/gim, '');
+      s = s.replace(/^.*(unbekannt|unknown|keine marke|ohne marke).*$/gim, '');
       if (!(it && it.showMeasures && it.measures)) {
         s = s.replace(/^.*Maße.*(?:\r?\n|$)/gim, '');
       }
-      // Doppelte Leerzeilen glätten
       s = s.replace(/\n{3,}/g,'\n\n').trim();
-      // Doppelte Hashtags entfernen
       const lines = s.split('\n');
       const last = lines[lines.length - 1] || '';
       if (last.includes('#')) {
-        lines[lines.length - 1] = [...new Set(last.split(/\s+/).filter(Boolean))].join(' ');
+        lines[lines.length - 1] = [...new Set(last.split(/\s+/).filter(Boolean).filter(t => !/^#(unbekannt|unknown|damen|herren|unisex)$/i.test(t)))].join(' ');
       }
       return lines.join('\n').trim();
     }
@@ -484,27 +491,21 @@
 
       const head = formatTitle(it);
       const hook = pickHook(it, reshuffle);
-      const specParts = [
-        it.color ? `in ${it.color}` : null,
-        it.brand ? `von ${it.brand}` : null,
-        it.style ? `(${it.style})` : null
-      ].filter(Boolean).join(' ');
-      const itemLine = specParts ? `\n✨ ${it.title || it.cat || 'Dieses Piece'} ${specParts}.` : '';
-      const noteLine = it.notes ? `\n🔥 Highlight: ${it.notes}` : '';
+      const brand = cleanBrand(it.brand);
+      const noteLine = it.notes ? ` ${it.notes}` : '';
 
       const details = [
-        it.cat ? `- Kategorie: ${it.cat}` : null,
-        `- Farbe: ${it.color || 'siehe Fotos'}`,
+        it.color ? `- Farbe: ${it.color}` : null,
         it.size ? `- Größe: ${it.size}` : null,
-        it.brand ? `- Marke: ${it.brand}` : null,
+        brand ? `- Marke: ${brand}` : null,
         (it.showMeasures && it.measures) ? `- Maße: ${it.measures}` : null,
-        `- Stil: ${it.style || 'Y2K / Archive / Streetwear / Cozy Core'}`
+        it.style ? `- Stil: ${it.style}` : null
       ].filter(Boolean).join('\n');
 
       const txt = dedupeListingText([
         head,
         '',
-        `${hook}${itemLine}${noteLine}`,
+        `${hook}${noteLine}`,
         '',
         '📌 Details:',
         details,
@@ -595,19 +596,19 @@
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nWICHTIG: Jedes Feld muss kurz sein (KEINE ganzen Texte, KEINE Hashtags, KEINE Maße in "measures", außer wirklich nötig).\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":""}`;
+      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nWICHTIG: Wenn Marke/Größe/Farbe/Details nicht sicher erkennbar sind, lasse das Feld LEER ("") – niemals "Unbekannt" schreiben. Keine Maße in "measures".\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
         if(!dAcc.genderManual && ['Frauen','Männer','Neutral'].includes(p.gender)) dAcc.gender = p.gender;
         if(p.title)it.title=cleanField(p.title,80);
-        if(p.brand)it.brand=cleanField(p.brand,40);
+        it.brand=cleanBrand(p.brand);
         if(p.color)it.color=cleanField(p.color,45);
         if(p.size)it.size=cleanField(p.size,20);
         if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
         if(p.cat)it.cat=cleanField(p.cat,45);
         if(p.style)it.style=cleanField(p.style,65);
-        if(p.notes && !it.notes)it.notes=cleanField(p.notes,160);
+        if(p.notes && !it.notes)it.notes=cleanField(p.notes,150);
         it.tags=makeTags(it,true); it.aiText='';
         saveAccount(targetAcc);
         if(activeAcc === targetAcc){ syncGenderButtons(); loadForm(); renderOut(); aiStatus.textContent=`Aktualisiert (${model})`; toast(`Aktualisiert (${dAcc.gender})`); }
@@ -624,7 +625,7 @@
       if(!apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
       const base=buildText(false);
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Schreibe GENAU EIN Vinted-Listing für dieses eine Teil (kein doppelter Text, keine Wiederholungen). Zielgruppe: ${dAcc.gender}. KEIN "Zustand:" im Text, KEINE "Zielgruppe:"-Zeile, KEINE Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}, KEIN Preis im Text. Nutze die Blöcke 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Vermeide: ${avoided}\n\nAusgangstext:\n${base}`;
+      const prompt=`Schreibe GENAU EIN ruhiges, menschliches Vinted-Listing mit angenehmen Emojis (nicht übertrieben, keine Doppelungen). Zielgruppe: ${dAcc.gender}. VERBOTEN: "Kategorie:"-Zeile, "Zustand:"-Zeile, "Zielgruppe:"-Zeile, "Unbekannt", Preis im Text, Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}. Nutze 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Vermeide: ${avoided}\n\nAusgangstext:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=dedupeListingText(text, it);
