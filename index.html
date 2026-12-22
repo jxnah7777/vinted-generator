@@ -72,6 +72,13 @@
     .chk { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); margin-top:6px; cursor:pointer; }
     .chk input { width:auto; }
 
+    .note-foot {
+      margin-top:14px; padding:11px 13px; border-radius:13px;
+      background:rgba(11,15,20,0.65); border:1px dashed rgba(147,164,184,0.28);
+      color:var(--muted); font-size:0.79rem; line-height:1.48;
+    }
+    .note-foot strong { color:var(--text); font-weight:600; }
+
     .out { white-space:pre-wrap; background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:14px; font-size:0.88rem; line-height:1.54; min-height:420px; max-height:640px; overflow-y:auto; }
     .out-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
 
@@ -165,6 +172,9 @@
               <label class="chk"><input type="checkbox" id="fShowMeasures" onchange="sync()" /> Ma&szlig;e in der Beschreibung anzeigen</label>
             </div>
             <div class="full"><label>Besonderheiten / Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
+          </div>
+          <div class="note-foot" id="photoNote">
+            <strong>Foto-Randnotiz:</strong> Noch kein Bild im Slot. Beim N&auml;chsten am besten glatt hinlegen, R&auml;nder komplett im Bild lassen und ein Detail-Foto mitnehmen.
           </div>
         </div>
       </div>
@@ -271,7 +281,7 @@
 
     const makeEmptyItems = () => Array.from({length:9},()=>({
       img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
-      price:'',cat:'',style:'',measures:'',showMeasures:false,notes:'',hookIdx:0,aiText:'',tags:'',done:false
+      price:'',cat:'',style:'',measures:'',showMeasures:false,notes:'',photoTip:'',hookIdx:0,aiText:'',tags:'',done:false
     }));
     const makeEmptyAccount = () => ({
       slot:0, gender:'Neutral', genderManual:false, titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems()
@@ -330,6 +340,7 @@
               measures: cleanField(it.measures, 70),
               showMeasures: !!it.showMeasures,
               notes: cleanField(it.notes, 180),
+              photoTip: cleanField(it.photoTip, 160),
               aiText: ''
             })) : makeEmptyItems()
           };
@@ -352,6 +363,15 @@
       } catch {}
     }
     const toast = (m) => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); };
+
+    function renderPhotoNote(it){
+      if (!it || !it.img) {
+        photoNote.innerHTML = '<strong>Foto-Randnotiz:</strong> Noch kein Bild im Slot. Beim N&auml;chsten am besten glatt hinlegen, R&auml;nder komplett im Bild lassen und ein Detail-Foto mitnehmen.';
+        return;
+      }
+      const tip = it.photoTip || 'Gutes Framing: für die n&auml;chste Runde R&auml;nder sauber ausrichten, Falten glattziehen und Etikett/Details separat zeigen.';
+      photoNote.innerHTML = `<strong>Foto-Randnotiz:</strong> ${tip}`;
+    }
 
     function syncGenderButtons(){
       const g = accData().gender || 'Neutral';
@@ -405,6 +425,7 @@
       if(it.img){thumb.src=it.img;fileName.textContent=it.name||'Bild';}
       else thumb.removeAttribute('src');
       aiStatus.className='status'; aiStatus.textContent=it.img?'Bereit':'Kein Bild';
+      renderPhotoNote(it);
     }
 
     function sync(){
@@ -464,7 +485,6 @@
         const secondFollowIdx = s.indexOf('📲 FOLLOW-SPECIAL:', firstFollowIdx + 20);
         if (secondFollowIdx !== -1) s = s.slice(0, secondFollowIdx).trim();
       }
-      // Verbotene Zeilen aus der Beschreibung entfernen
       s = s.replace(/^.*(Zielgruppe|Zustand|Kategorie)\s*:.*(?:\r?\n|$)/gim, '');
       s = s.replace(/^.*(unbekannt|unknown|keine marke|ohne marke).*$/gim, '');
       if (!(it && it.showMeasures && it.measures)) {
@@ -533,7 +553,7 @@
 
     function clearImage(){
       const it = currentItem();
-      it.img=''; it.name=''; it.aiText=''; it.tags=''; it.done=false;
+      it.img=''; it.name=''; it.photoTip=''; it.aiText=''; it.tags=''; it.done=false;
       thumb.removeAttribute('src');
       saveAccount(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
     }
@@ -548,7 +568,7 @@
         const hadImage = !!it.img;
         it.img=e.target.result;
         it.name=hadImage ? `${it.name || 'Bild'} + ${file.name || 'Foto'}` : (file.name||'Screenshot.png');
-        it.done=false; it.aiText=''; it.tags='';
+        it.done=false; it.aiText=''; it.tags=''; it.photoTip='';
         saveAccount(accSnapshot);
         if (activeAcc === accSnapshot) { renderSlots(); loadForm(); renderOut(); }
         if(apiKey) runAI(false, accSnapshot);
@@ -596,7 +616,7 @@
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nWICHTIG: Wenn Marke/Größe/Farbe/Details nicht sicher erkennbar sind, lasse das Feld LEER ("") – niemals "Unbekannt" schreiben. Keine Maße in "measures".\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":""}`;
+      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nWICHTIG: Wenn Marke/Größe/Farbe nicht sicher erkennbar sind, lasse das Feld LEER ("") – niemals "Unbekannt".\nphotoTip: 1 kurze Randnotiz (max. 16 Wörter), wie das Foto ästhetischer wirkt (Faltenwurf, Ausschnitt, Etikett/Details, Reihenfolge). Licht/Hintergrund NUR erwähnen, wenn das Motiv komplett unlesbar ist.\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":"","photoTip":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
@@ -609,6 +629,7 @@
         if(p.cat)it.cat=cleanField(p.cat,45);
         if(p.style)it.style=cleanField(p.style,65);
         if(p.notes && !it.notes)it.notes=cleanField(p.notes,150);
+        if(p.photoTip)it.photoTip=cleanField(p.photoTip,160);
         it.tags=makeTags(it,true); it.aiText='';
         saveAccount(targetAcc);
         if(activeAcc === targetAcc){ syncGenderButtons(); loadForm(); renderOut(); aiStatus.textContent=`Aktualisiert (${model})`; toast(`Aktualisiert (${dAcc.gender})`); }
