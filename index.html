@@ -119,10 +119,11 @@
           <input type="file" id="camInput" accept="image/*" capture="environment" hidden onchange="onFile(this.files[0])" />
           <div class="preview" id="preview">
             <img id="thumb" alt="" />
-            <div style="flex:1;">
-              <div id="fileName" style="font-size:0.88rem;font-weight:600;"></div>
+            <div style="flex:1;min-width:0;">
+              <div id="fileName" style="font-size:0.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
               <div class="status" id="aiStatus">Bereit</div>
             </div>
+            <button class="btn ghost" id="clearImgBtn" style="padding:6px 10px;font-size:0.78rem;" onclick="clearImage()">Entfernen</button>
           </div>
         </div>
 
@@ -569,6 +570,12 @@ function savePersistedKey(val) {
       rec.start();
     }
 
+    function clearImage(){
+      const it=state.items[state.slot];
+      it.img=''; it.name=''; it.aiText=''; it.tags=''; it.done=false;
+      thumb.removeAttribute('src');
+      save(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
+    }
     function copyAll(){navigator.clipboard.writeText(buildText(false));toast('Kopiert');}
     function copyPart(k){const it=state.items[state.slot];navigator.clipboard.writeText(k==='title'?formatTitle(it):(it.price||''));toast('Kopiert');}
     function doneAndOpen(){copyAll();state.items[state.slot].done=true;save();renderSlots();window.open('https://www.vinted.de/items/new','_blank','noopener');}
