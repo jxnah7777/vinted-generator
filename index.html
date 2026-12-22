@@ -154,10 +154,10 @@
                 <option>Zufriedenstellend</option>
               </select>
             </div>
-            <div><label>Preis (&euro; – nur Kopieren)</label><input id="fPrice" oninput="sync()" /></div>
-            <div><label>Kategorie</label><input id="fCat" oninput="sync()" placeholder="z. B. Zip-Hoodie / Beanie" /></div>
+            <div><label>Preis (&euro; – Schnellverkauf, nur Kopieren)</label><input id="fPrice" oninput="sync()" /></div>
+            <div><label>Kategorie (optional)</label><input id="fCat" oninput="sync()" placeholder="leer lassen für Copy-Paste" /></div>
             <div><label>Stil / Vibe</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Streetwear / Cozy" /></div>
-            <div class="full"><label>Ma&szlig;e (optional)</label><input id="fMeasures" oninput="sync()" placeholder="z. B. L&auml;nge ca. 60 cm, Brust ca. 48 cm" /></div>
+            <div class="full"><label>Ma&szlig;e (optional / KI-Sch&auml;tzung)</label><input id="fMeasures" oninput="sync()" placeholder="z. B. ca. 60 cm Länge · ca. 48 cm Brust" /></div>
             <div class="full"><label>Hook / Besonderheiten &amp; Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
           </div>
         </div>
@@ -235,30 +235,30 @@
     const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift','#cleanfit','#retro'];
     const GENDER_META = {
       'Neutral': {
-        emoji: '✨',
+        emoji: '⚡🔥',
         tag: '#unisex',
         hooks: [
-          '✨ Unkompliziertes Piece mit starkem Charakter – lässt sich sofort kombinieren und macht im Alltag direkt was her.',
-          '⚡ Frisch aussortiert und bereit für die nächste Runde: sauberer Schnitt, angenehmes Material, null Stress.',
-          '🔥 Richtig guter Allrounder für Zwischendurch – sitzt entspannt und passt zu vielen Looks.'
+          '⚡🔥 Sofortiger Hingucker ohne viel Drumherum – wer auf cleane Vintage-Pieces steht, schnappt hier direkt zu 👟✨.',
+          '🛸💥 Genau das Teil, das im Feed sofort hängen bleibt: starker Vibe, sauberer Fit und null Langeweile 🎯🔥.',
+          '🧊🚀 Einmal überwerfen und der Look sitzt – entspannter Daily-Drop mit echtem Charakter ✨⚡.'
         ]
       },
       'Frauen': {
-        emoji: '🤍💫',
+        emoji: '☁️🤍',
         tag: '#damenmode',
         hooks: [
-          '🤍💫 Wer Lust auf ein richtig schönes Piece mit Layering-Potenzial hat: sitzt mega schmeichelhaft und bringt sofort Vibe ins Outfit.',
-          '💅✨ Weicher Griff, toller Fall und genau die richtige Mischung aus cozy und clean – perfekt für eure Rotation.',
-          '🧸🌸 Ein Lieblingsstück zum Reinschlüpfen: sieht angezogen super aus und lässt sich vielseitig stylen.'
+          '☁️🤍 Wer Bock auf ein richtiges Wohlfühl-Piece mit Layering-Magie hat: sitzt mega schmeichelhaft und macht sofort Lust auf Outfits ✨🛍️.',
+          '🧸🌸 Weicher Griff, traumhafter Fall und dieser eine Cozy-Y2K-Vibe, den man im Schrank einfach braucht 💕🔥.',
+          '💅✨ Absolutes Lieblingsstück-Potenzial: sieht angezogen super aus, lässt sich endlos stylen und bringt sofort Wärme rein 🤍🦋.'
         ]
       },
       'Männer': {
-        emoji: '🖤⚡',
+        emoji: '🖤🔥',
         tag: '#herrenmode',
         hooks: [
-          '🖤⚡ Stabiler Fit mit klarer Silhouette – genau das Teil, das im Alltag ohne großes Nachdenken sitzt.',
-          '🔥🧢 Sauberer Daily-Piece mit Street- und Retro-DNA, hält ordentlich was aus und passt zu Denim wie Cargo.',
-          '🧊👊 Guter Schnitt, angenehmer Stoff und direkt einsatzbereit für Übergang oder Winter.'
+          '🖤🔥 Richtig stabiler Fit mit klarer Kante – genau das Piece, das zu Denim, Cargo oder Sneakern sofort ballert ⚡👟.',
+          '🧢💥 Kein Standard-Kram: saubere Silhouette, starker Retro-Drive und direkt ready für Straße & Rotation 🔥🧊.',
+          '🛠️🖤 Einmal anziehen, sitzt – unkomplizierter Street-Favorit mit ordentlich Präsenz im Alltag 🚀⚡.'
         ]
       }
     };
@@ -318,7 +318,6 @@
             };
           }
         } else {
-          // Migration aus v4/älteren Ständen
           state.acc = s.acc === 'Mats' ? 'Mats' : 'Jonah';
           state.accounts.Jonah.slot = typeof s.slot === 'number' ? s.slot : 0;
           state.accounts.Jonah.gender = s.gender || 'Neutral';
@@ -458,7 +457,7 @@
 
       const head = formatTitle(it);
       const hook = pickHook(it, reshuffle);
-      const noteLine = it.notes ? `\n▸ Hinweis: ${it.notes}` : '';
+      const noteLine = it.notes ? `\n🔥 Extra: ${it.notes}` : '';
 
       const details = [
         it.cat ? `- Kategorie: ${it.cat}` : null,
@@ -466,7 +465,7 @@
         it.size ? `- Größe: ${it.size}` : null,
         `- Zustand: ${it.cond}`,
         it.brand ? `- Marke: ${it.brand}` : null,
-        it.measures ? `- Maße: ${it.measures}` : null,
+        it.measures ? `- Maße (ca.): ${it.measures}` : null,
         `- Stil: ${it.style || 'Y2K / Vintage / Streetwear / Cozy Core'}`
       ].filter(Boolean).join('\n');
 
@@ -562,15 +561,16 @@
       const dAcc = accData();
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${dAcc.gender} (passe nur Emojis, Ansprache & Vibe an; schreibe KEINE Zeile "Zielgruppe:" und KEINEN Preis in die Beschreibung).\nTitel-Vorlage: ${tpl}\nVermeide diese bisherigen Formulierungen/Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${dAcc.gender} (passe nur Emojis, Ansprache & Vibe an; KEINE Zeile "Zielgruppe:", KEIN Preis im Text).\nPreis-Strategie: Schätze einen realistischen Vinted-Schnellverkaufspreis in EUR (Zahl ohne €), mit dem das Teil ordentlich Erlös bringt, aber ca. innerhalb von 2 Tagen weggeht.\nMaße: Schätze nur grobe Richtwerte ("ca. Länge / Brust"), falls erkennbar, sonst leer lassen.\nTitel-Vorlage: ${tpl}\nVermeide Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
         if(p.title)it.title=p.title; if(p.brand)it.brand=p.brand; if(p.color)it.color=p.color;
         if(p.size)it.size=p.size; if(p.cond)it.cond=p.cond;
         if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
-        if(p.cat)it.cat=p.cat; if(p.style)it.style=p.style; if(p.measures)it.measures=p.measures;
-        if(p.notes&&!it.notes)it.notes=p.notes;
+        if(p.style)it.style=p.style;
+        if(p.measures && !it.measures)it.measures=p.measures;
+        if(p.notes && !it.notes)it.notes=p.notes;
         it.tags=makeTags(it,true); it.aiText='';
         save(); loadForm(); renderOut();
         aiStatus.textContent=`Aktualisiert (${model})`; toast('Aktualisiert');
@@ -586,7 +586,7 @@
       const base=buildText(false);
       const dAcc = accData();
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch und ohne Wiederholungen im Stil der Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit dem Satz "Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe, KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
+      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch, knackig und mit vielen passenden Emojis im Stil der Referenzen (mit 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit "Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe; KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details, keine fertige Vinted-Kategorie-Pfadkette). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=sanitizeOutputText(text, it);
