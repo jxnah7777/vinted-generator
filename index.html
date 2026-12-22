@@ -154,10 +154,10 @@
                 <option>Zufriedenstellend</option>
               </select>
             </div>
-            <div><label>Preis (&euro; – Schnellverkauf, nur Kopieren)</label><input id="fPrice" oninput="sync()" /></div>
+            <div><label>Preis (&euro; – Resell mit Puffer)</label><input id="fPrice" oninput="sync()" /></div>
             <div><label>Kategorie (optional)</label><input id="fCat" oninput="sync()" placeholder="leer lassen für Copy-Paste" /></div>
-            <div><label>Stil / Vibe</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Streetwear / Cozy" /></div>
-            <div class="full"><label>Ma&szlig;e (optional / KI-Sch&auml;tzung)</label><input id="fMeasures" oninput="sync()" placeholder="z. B. ca. 60 cm Länge · ca. 48 cm Brust" /></div>
+            <div><label>Stil / Vibe</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Archive / Cozy" /></div>
+            <div class="full"><label>Ma&szlig;e (nur wenn sicher / eingetragen)</label><input id="fMeasures" oninput="sync()" placeholder="leer lassen, falls nicht sicher" /></div>
             <div class="full"><label>Hook / Besonderheiten &amp; Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
           </div>
         </div>
@@ -230,35 +230,35 @@
     const KEY_STORAGE = 'vinted_gemini_api_key_v1';
     const BASE_EXAMPLES = [
 `☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.`,
-`🤎✨ Verkaufe diese super coole, warme Mütze in einem richtig schönen Braunton mit stylischem cremefarbenem Muster drauf. Die Farbkombi (Braun/Creme) passt einfach zu absolut jedem Herbst-/Winter-Outfit und gibt sofort den perfekten Y2K-, Streetwear- oder Cozy-Vibe!`
+`🪽✨ Absoluter Y2K-Hingucker im angesagten Archive-Vibe! Auf der Rückseite sorgen auffällige Details für den perfekten Statement-Look – lässt sich mega zu Baby Tees, Zip Hoodies oder Chunky Boots kombinieren 💕🔥.`
     ];
-    const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift','#cleanfit','#retro'];
+    const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift','#cleanfit','#retro','#mcbling'];
     const GENDER_META = {
       'Neutral': {
-        emoji: '⚡🔥',
+        emoji: '⚡💿',
         tag: '#unisex',
         hooks: [
-          '⚡🔥 Sofortiger Hingucker ohne viel Drumherum – wer auf cleane Vintage-Pieces steht, schnappt hier direkt zu 👟✨.',
-          '🛸💥 Genau das Teil, das im Feed sofort hängen bleibt: starker Vibe, sauberer Fit und null Langeweile 🎯🔥.',
-          '🧊🚀 Einmal überwerfen und der Look sitzt – entspannter Daily-Drop mit echtem Charakter ✨⚡.'
+          '⚡💿 Echter Archive-Fund mit sofortigem Wiedererkennungswert – lässt sich super easy kombinieren und bringt direkt Leben in den Fit ✨🔥.',
+          '🛸✨ Wer auf seltene Cuts und ehrlichen Vintage-Vibe steht, bleibt hier hängen: sauberer Drop mit ordentlich Charakter 🎯🖤.',
+          '🧊🔥 Frisch aussortiert aus meiner Rotation – sitzt entspannt, sieht hochwertig aus und passt zu fast allem 👟💫.'
         ]
       },
       'Frauen': {
-        emoji: '☁️🤍',
+        emoji: '🪽✨',
         tag: '#damenmode',
         hooks: [
-          '☁️🤍 Wer Bock auf ein richtiges Wohlfühl-Piece mit Layering-Magie hat: sitzt mega schmeichelhaft und macht sofort Lust auf Outfits ✨🛍️.',
-          '🧸🌸 Weicher Griff, traumhafter Fall und dieser eine Cozy-Y2K-Vibe, den man im Schrank einfach braucht 💕🔥.',
-          '💅✨ Absolutes Lieblingsstück-Potenzial: sieht angezogen super aus, lässt sich endlos stylen und bringt sofort Wärme rein 🤍🦋.'
+          '🪽✨ Absoluter Y2K-Hingucker im angesagten Archive-Vibe! Schmeichelt der Silhouette und lässt sich mega zu Baby Tees, Zip Hoodies oder Chunky Boots kombinieren 💕🔥.',
+          '🧸🦋 So ein Piece, das man einmal sieht und direkt im Kopf behält: super weich, girly-clean im Detail und perfekt für eure Rotation 🤍🛍️.',
+          '💅🌸 Richtiges Statement-Teil mit Liebe zum Detail – macht Outfits sofort spannender und fühlt sich an wie ein Fund aus dem Lieblings-Store ✨💖.'
         ]
       },
       'Männer': {
-        emoji: '🖤🔥',
+        emoji: '🖤⛓️',
         tag: '#herrenmode',
         hooks: [
-          '🖤🔥 Richtig stabiler Fit mit klarer Kante – genau das Piece, das zu Denim, Cargo oder Sneakern sofort ballert ⚡👟.',
-          '🧢💥 Kein Standard-Kram: saubere Silhouette, starker Retro-Drive und direkt ready für Straße & Rotation 🔥🧊.',
-          '🛠️🖤 Einmal anziehen, sitzt – unkomplizierter Street-Favorit mit ordentlich Präsenz im Alltag 🚀⚡.'
+          '🖤⛓️ Starker Archive-Cut mit klarer Kante – passt mühelos zu Baggy Denim, Workwear oder Sneakern und ballert im Alltag 🔥⚡.',
+          '🧢💿 Kein 0815-Teil: sauberer Fit, Retro-DNA und genau der richtige Mix aus lässig und auffällig 🧊👊.',
+          '🔥🛠️ Direkt aus dem Schrank in deine Rotation – sitzt stabil, wirkt hochwertig und macht den Look komplett 🖤✨.'
         ]
       }
     };
@@ -457,7 +457,7 @@
 
       const head = formatTitle(it);
       const hook = pickHook(it, reshuffle);
-      const noteLine = it.notes ? `\n🔥 Extra: ${it.notes}` : '';
+      const noteLine = it.notes ? `\n✨ Highlight: ${it.notes}` : '';
 
       const details = [
         it.cat ? `- Kategorie: ${it.cat}` : null,
@@ -465,8 +465,8 @@
         it.size ? `- Größe: ${it.size}` : null,
         `- Zustand: ${it.cond}`,
         it.brand ? `- Marke: ${it.brand}` : null,
-        it.measures ? `- Maße (ca.): ${it.measures}` : null,
-        `- Stil: ${it.style || 'Y2K / Vintage / Streetwear / Cozy Core'}`
+        it.measures ? `- Maße: ${it.measures}` : null,
+        `- Stil: ${it.style || 'Y2K / Archive / Streetwear / Cozy Core'}`
       ].filter(Boolean).join('\n');
 
       const txt = sanitizeOutputText([
@@ -481,7 +481,7 @@
         'Folge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) – einfach kurz Bescheid geben, dass du Follower bist! 🔥✨',
         '',
         '🎁 Paketrabatte für alle:',
-        'Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:',
+        'Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:',
         '- Ab 2 Teilen: 5 % Rabatt',
         '- Ab 3 Teilen: 10 % Rabatt',
         '- Ab 5 Teilen: 20 % Rabatt',
@@ -561,7 +561,7 @@
       const dAcc = accData();
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${dAcc.gender} (passe nur Emojis, Ansprache & Vibe an; KEINE Zeile "Zielgruppe:", KEIN Preis im Text).\nPreis-Strategie: Schätze einen realistischen Vinted-Schnellverkaufspreis in EUR (Zahl ohne €), mit dem das Teil ordentlich Erlös bringt, aber ca. innerhalb von 2 Tagen weggeht.\nMaße: Schätze nur grobe Richtwerte ("ca. Länge / Brust"), falls erkennbar, sonst leer lassen.\nTitel-Vorlage: ${tpl}\nVermeide Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${dAcc.gender} (passe nur Emojis, Ansprache & Vibe an; KEINE Zeile "Zielgruppe:", KEIN Preis im Text).\nPreis-Strategie: Setze einen selbstbewussten Vinted-Resell-Einstiegspreis in EUR (Zahl ohne €), der ordentlich Erlös bringt und noch Verhandlungsspielraum lässt (eher höher als zu billig, z. B. bei guten Pieces 30–35+).\nMaße: Lasse "measures" IMMER leer (""), außer im Bild/Text steht absolut sicher ein echtes Maß.\nTitel-Vorlage: ${tpl}\nVermeide Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
@@ -586,7 +586,7 @@
       const base=buildText(false);
       const dAcc = accData();
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch, knackig und mit vielen passenden Emojis im Stil der Referenzen (mit 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit "Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe; KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details, keine fertige Vinted-Kategorie-Pfadkette). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
+      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch, menschlich und richtig stark mit vielen passenden Emojis im Stil der Referenzen (Archive/Niche-Vibe, Styling-Ideen wie Baby Tees, Zip Hoodies oder Chunky Boots, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe; KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details, KEINE erfundenen Maße, KEINE fertige Vinted-Kategorie-Pfadkette). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=sanitizeOutputText(text, it);
