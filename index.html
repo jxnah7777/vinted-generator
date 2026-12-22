@@ -69,6 +69,8 @@
     input,select,textarea { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:11px; padding:9px 12px; font-size:0.9rem; font-family:inherit; outline:none; }
     input:focus,select:focus,textarea:focus { border-color:var(--teal); }
     textarea { min-height:76px; resize:vertical; }
+    .chk { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); margin-top:6px; cursor:pointer; }
+    .chk input { width:auto; }
 
     .out { white-space:pre-wrap; background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:14px; font-size:0.88rem; line-height:1.54; min-height:420px; max-height:640px; overflow-y:auto; }
     .out-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
@@ -137,7 +139,7 @@
                 <line x1="12" y1="19" x2="12" y2="22"></line>
               </svg>
             </button>
-            <div class="status" id="voiceStatus" style="margin:0;flex:1;">Gr&ouml;&szlig;e, Preis, Ma&szlig;e oder M&auml;ngel einsprechen</div>
+            <div class="status" id="voiceStatus" style="margin:0;flex:1;">Gr&ouml;&szlig;e, Preis oder Hinweise einsprechen</div>
           </div>
           <div class="fields">
             <div><label>Titel</label><input id="fTitle" oninput="sync()" /></div>
@@ -145,7 +147,7 @@
             <div><label>Farbe</label><input id="fColor" oninput="sync()" /></div>
             <div><label>Gr&ouml;&szlig;e</label><input id="fSize" oninput="sync()" /></div>
             <div>
-              <label>Zustand</label>
+              <label>Zustand (nur Vinted-Feld)</label>
               <select id="fCond" onchange="sync()">
                 <option>Sehr gut</option>
                 <option>Neu ohne Etikett</option>
@@ -155,10 +157,14 @@
               </select>
             </div>
             <div><label>Preis (&euro; – Resell mit Puffer)</label><input id="fPrice" oninput="sync()" /></div>
-            <div><label>Kategorie (optional)</label><input id="fCat" oninput="sync()" placeholder="leer lassen für Copy-Paste" /></div>
-            <div><label>Stil / Vibe</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Archive / Cozy" /></div>
-            <div class="full"><label>Ma&szlig;e (nur wenn sicher / eingetragen)</label><input id="fMeasures" oninput="sync()" placeholder="leer lassen, falls nicht sicher" /></div>
-            <div class="full"><label>Hook / Besonderheiten &amp; Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
+            <div><label>Kategorie (kurz)</label><input id="fCat" oninput="sync()" placeholder="z. B. Zip-Hoodie / Jeans" /></div>
+            <div><label>Stil / Vibe (kurz)</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Archive / Cozy" /></div>
+            <div class="full">
+              <label>Ma&szlig;e (nur wenn explizit freigegeben)</label>
+              <input id="fMeasures" oninput="sync()" placeholder="bleibt im Text aus, solange nicht freigegeben" />
+              <label class="chk"><input type="checkbox" id="fShowMeasures" onchange="sync()" /> Ma&szlig;e in der Beschreibung anzeigen</label>
+            </div>
+            <div class="full"><label>Besonderheiten / Hook-Details</label><textarea id="fNotes" oninput="sync()"></textarea></div>
           </div>
         </div>
       </div>
@@ -206,8 +212,8 @@
         <input id="trainTitleInput" placeholder="z. B. {Marke} {Titel}" />
       </div>
       <div style="margin-bottom:12px;">
-        <label>Beispielliste / Beschreibung (wird nach Speichern geleert)</label>
-        <textarea id="trainExampleInput" style="min-height:140px;" placeholder="F&uuml;g hier eine neue Beispiel-Beschreibung ein..."></textarea>
+        <label>Stil-Notiz / Beispiel (wird nach Speichern geleert)</label>
+        <textarea id="trainExampleInput" style="min-height:140px;" placeholder="F&uuml;g hier eine kurze Stil-Notiz ein..."></textarea>
       </div>
       <div style="margin-bottom:14px;">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
@@ -227,16 +233,9 @@
 
   <script>
     const KEY_STORAGE = 'vinted_gemini_api_key_v1';
-    const ACC_KEYS = {
-      Jonah: 'vinted_acc_jonah_v1',
-      Mats:  'vinted_acc_mats_v1'
-    };
+    const ACC_KEYS = { Jonah: 'vinted_acc_jonah_v1', Mats: 'vinted_acc_mats_v1' };
     const ACTIVE_ACC_KEY = 'vinted_active_acc_v1';
 
-    const BASE_EXAMPLES = [
-`☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.`,
-`🪽✨ Absoluter Y2K-Hingucker im angesagten Archive-Vibe! Auf der Rückseite sorgen auffällige Details für den perfekten Statement-Look – lässt sich mega zu Baby Tees, Zip Hoodies oder Chunky Boots kombinieren 💕🔥.`
-    ];
     const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift','#cleanfit','#retro','#mcbling'];
     const GENDER_META = {
       'Neutral': {
@@ -270,27 +269,16 @@
 
     const makeEmptyItems = () => Array.from({length:9},()=>({
       img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
-      price:'',cat:'',style:'',measures:'',notes:'',hookIdx:0,aiText:'',tags:'',done:false
+      price:'',cat:'',style:'',measures:'',showMeasures:false,notes:'',hookIdx:0,aiText:'',tags:'',done:false
     }));
-
-    function makeEmptyAccount(){
-      return { slot:0, gender:'Neutral', genderManual:false, titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems() };
-    }
+    const makeEmptyAccount = () => ({
+      slot:0, gender:'Neutral', genderManual:false, titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems()
+    });
 
     function loadPersistedKey() {
       try {
         const direct = localStorage.getItem(KEY_STORAGE);
         if (direct && direct.trim()) return direct.trim();
-        for (const k of ['vinted_fin_ios_v5','vinted_fin_ios_v4','vinted_fin_ios_v3','vinted_fin_ios_v2','vinted_fin_ios_v1']) {
-          const raw = localStorage.getItem(k);
-          if (!raw) continue;
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed.apiKey && String(parsed.apiKey).trim()) {
-            const found = String(parsed.apiKey).trim();
-            localStorage.setItem(KEY_STORAGE, found);
-            return found;
-          }
-        }
       } catch {}
       return '';
     }
@@ -300,6 +288,13 @@
         if (clean) localStorage.setItem(KEY_STORAGE, clean);
         else localStorage.removeItem(KEY_STORAGE);
       } catch {}
+    }
+
+    function cleanField(val, maxLen = 90) {
+      let s = String(val || '').replace(/```[a-z]*|```/g, ' ').replace(/\r?\n+/g, ' ').trim();
+      s = s.replace(/(📌\s*Details|📲\s*FOLLOW-SPECIAL|🎁\s*Paketrabatte|Privatverkauf|#\w+).*/i, '').trim();
+      if (s.length > maxLen) s = s.slice(0, maxLen).replace(/\s+\S*$/, '').trim();
+      return s;
     }
 
     function loadAccount(acc){
@@ -313,19 +308,22 @@
             slot: typeof p.slot === 'number' ? Math.max(0, Math.min(8, p.slot)) : 0,
             gender: ['Neutral','Frauen','Männer'].includes(p.gender) ? p.gender : 'Neutral',
             genderManual: !!p.genderManual,
-            titleTpl: p.titleTpl || '{Marke} {Titel}',
-            trainingBank: Array.isArray(p.trainingBank) ? p.trainingBank : [],
-            recentHooks: Array.isArray(p.recentHooks) ? p.recentHooks : [],
-            items: Array.isArray(p.items) && p.items.length === 9 ? p.items : makeEmptyItems()
-          };
-        }
-        // Einmalige Migration aus v5 falls noch nichts getrennt gespeichert ist
-        const v5 = JSON.parse(localStorage.getItem('vinted_fin_ios_v5')||'null');
-        if (v5 && v5.accounts && v5.accounts[acc]) {
-          const p = v5.accounts[acc];
-          return {
-            ...base, ...p,
-            items: Array.isArray(p.items) && p.items.length === 9 ? p.items : makeEmptyItems()
+            titleTpl: cleanField(p.titleTpl || '{Marke} {Titel}', 60) || '{Marke} {Titel}',
+            trainingBank: Array.isArray(p.trainingBank) ? p.trainingBank.slice(-6) : [],
+            recentHooks: Array.isArray(p.recentHooks) ? p.recentHooks.slice(-6) : [],
+            items: Array.isArray(p.items) && p.items.length === 9 ? p.items.map(it => ({
+              ...makeEmptyItems()[0], ...it,
+              title: cleanField(it.title, 80),
+              brand: cleanField(it.brand, 40),
+              color: cleanField(it.color, 45),
+              size: cleanField(it.size, 20),
+              cat: cleanField(it.cat, 45),
+              style: cleanField(it.style, 65),
+              measures: cleanField(it.measures, 70),
+              showMeasures: !!it.showMeasures,
+              notes: cleanField(it.notes, 180),
+              aiText: ''
+            })) : makeEmptyItems()
           };
         }
       } catch {}
@@ -333,14 +331,9 @@
     }
 
     let activeAcc = 'Jonah';
-    try {
-      const savedAcc = localStorage.getItem(ACTIVE_ACC_KEY);
-      if (savedAcc === 'Mats' || savedAcc === 'Jonah') activeAcc = savedAcc;
-    } catch {}
-
+    try { const s = localStorage.getItem(ACTIVE_ACC_KEY); if (s === 'Mats' || s === 'Jonah') activeAcc = s; } catch {}
     let apiKey = loadPersistedKey() || '';
     const accounts = { Jonah: loadAccount('Jonah'), Mats: loadAccount('Mats') };
-
     const accData = () => accounts[activeAcc];
     const currentItem = () => accData().items[accData().slot];
 
@@ -398,7 +391,8 @@
       const it = currentItem();
       fTitle.value=it.title||''; fBrand.value=it.brand||''; fColor.value=it.color||'';
       fSize.value=it.size||''; fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||'';
-      fCat.value=it.cat||''; fStyle.value=it.style||''; fMeasures.value=it.measures||''; fNotes.value=it.notes||'';
+      fCat.value=it.cat||''; fStyle.value=it.style||''; fMeasures.value=it.measures||'';
+      fShowMeasures.checked=!!it.showMeasures; fNotes.value=it.notes||'';
       preview.classList.toggle('show',!!it.img);
       if(it.img){thumb.src=it.img;fileName.textContent=it.name||'Bild';}
       else thumb.removeAttribute('src');
@@ -407,9 +401,11 @@
 
     function sync(){
       const it = currentItem();
-      it.title=fTitle.value.trim(); it.brand=fBrand.value.trim(); it.color=fColor.value.trim();
-      it.size=fSize.value.trim(); it.cond=fCond.value; it.price=fPrice.value.trim();
-      it.cat=fCat.value.trim(); it.style=fStyle.value.trim(); it.measures=fMeasures.value.trim(); it.notes=fNotes.value.trim();
+      it.title=cleanField(fTitle.value,80); it.brand=cleanField(fBrand.value,40); it.color=cleanField(fColor.value,45);
+      it.size=cleanField(fSize.value,20); it.cond=fCond.value; it.price=fPrice.value.trim();
+      it.cat=cleanField(fCat.value,45); it.style=cleanField(fStyle.value,65);
+      it.measures=cleanField(fMeasures.value,70); it.showMeasures=!!fShowMeasures.checked;
+      it.notes=cleanField(fNotes.value,180);
       it.aiText='';
       saveAccount(); renderOut();
     }
@@ -431,7 +427,7 @@
 
     function makeTags(it, shuffle=false){
       const gTag = (GENDER_META[accData().gender] || GENDER_META['Neutral']).tag;
-      const extra=[it.brand,it.color,it.cat,it.title].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>2 && x.length<20);
+      const extra=[it.brand,it.color,it.cat].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>2 && x.length<18);
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
       return [...new Set([gTag,...extra,...pool])].slice(0,18).join(' ');
     }
@@ -443,7 +439,6 @@
         .replace(/\{Marke\}/gi, it.brand || '')
         .replace(/\{Titel\}/gi, it.title || 'Piece')
         .replace(/\{Farbe\}/gi, it.color || '')
-        .replace(/\{Zustand\}/gi, it.cond || '')
         .replace(/\s*·\s*(?=\s*·|$)/g, '')
         .replace(/^\s*·\s*|\s*·\s*$/g, '')
         .replace(/\s{2,}/g, ' ')
@@ -452,14 +447,29 @@
       return `${gEmoji} ${raw || 'Piece'}`;
     }
 
-    function sanitizeOutputText(text, it){
-      let outText = String(text || '').replace(/```[a-z]*|```/g,'').trim();
-      outText = outText.replace(/^.*Zielgruppe\s*:.*(?:\r?\n|$)/gim, '');
-      if(it && it.price){
-        const pEsc = it.price.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-        outText = outText.replace(new RegExp(`\\s*·?\\s*${pEsc}\\s*€`, 'g'), '');
+    function dedupeListingText(text, it){
+      let s = String(text || '').replace(/```[a-z]*|```/g,'').trim();
+      // Nur den ersten Listing-Block behalten, falls doppelt generiert
+      const firstFollowIdx = s.indexOf('📲 FOLLOW-SPECIAL:');
+      if (firstFollowIdx !== -1) {
+        const secondFollowIdx = s.indexOf('📲 FOLLOW-SPECIAL:', firstFollowIdx + 20);
+        if (secondFollowIdx !== -1) s = s.slice(0, secondFollowIdx).trim();
       }
-      return outText.replace(/\n{3,}/g,'\n\n').trim();
+      // Keine Zielgruppe- oder Zustand-Zeile in der Beschreibung
+      s = s.replace(/^.*(Zielgruppe|Zustand)\s*:.*(?:\r?\n|$)/gim, '');
+      // Keine Maße, falls nicht explizit freigegeben
+      if (!(it && it.showMeasures && it.measures)) {
+        s = s.replace(/^.*Maße.*(?:\r?\n|$)/gim, '');
+      }
+      // Doppelte Leerzeilen glätten
+      s = s.replace(/\n{3,}/g,'\n\n').trim();
+      // Doppelte Hashtags entfernen
+      const lines = s.split('\n');
+      const last = lines[lines.length - 1] || '';
+      if (last.includes('#')) {
+        lines[lines.length - 1] = [...new Set(last.split(/\s+/).filter(Boolean))].join(' ');
+      }
+      return lines.join('\n').trim();
     }
 
     function buildText(reshuffle=false){
@@ -467,7 +477,7 @@
       if(reshuffle||!it.tags) it.tags=makeTags(it,reshuffle);
       if(reshuffle) it.aiText='';
       if(it.aiText){
-        const clean = sanitizeOutputText(it.aiText, it);
+        const clean = dedupeListingText(it.aiText, it);
         out.textContent=clean;
         return clean;
       }
@@ -479,20 +489,19 @@
         it.brand ? `von ${it.brand}` : null,
         it.style ? `(${it.style})` : null
       ].filter(Boolean).join(' ');
-      const itemLine = specParts ? `\n✨ ${it.title || it.cat || 'Dieses Piece'} ${specParts} – sauberer Zustand (${it.cond}).` : '';
+      const itemLine = specParts ? `\n✨ ${it.title || it.cat || 'Dieses Piece'} ${specParts}.` : '';
       const noteLine = it.notes ? `\n🔥 Highlight: ${it.notes}` : '';
 
       const details = [
         it.cat ? `- Kategorie: ${it.cat}` : null,
         `- Farbe: ${it.color || 'siehe Fotos'}`,
         it.size ? `- Größe: ${it.size}` : null,
-        `- Zustand: ${it.cond}`,
         it.brand ? `- Marke: ${it.brand}` : null,
-        it.measures ? `- Maße: ${it.measures}` : null,
+        (it.showMeasures && it.measures) ? `- Maße: ${it.measures}` : null,
         `- Stil: ${it.style || 'Y2K / Archive / Streetwear / Cozy Core'}`
       ].filter(Boolean).join('\n');
 
-      const txt = sanitizeOutputText([
+      const txt = dedupeListingText([
         head,
         '',
         `${hook}${itemLine}${noteLine}`,
@@ -555,9 +564,8 @@
         if(item.type.startsWith('image/')){onFile(item.getAsFile());toast('Bild eingefügt');break;}
     });
 
-    function getTrainingContext(acc = activeAcc){
-      const bank = (accounts[acc].trainingBank||[]).map(x => x.example).filter(Boolean);
-      return [...BASE_EXAMPLES, ...bank].slice(-5).join('\n---\n');
+    function getTrainingNotes(acc = activeAcc){
+      return (accounts[acc].trainingBank||[]).map(x => cleanField(x.example, 140)).filter(Boolean).slice(-3).join(' | ');
     }
 
     async function callGemini(parts){
@@ -587,17 +595,19 @@
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral") anhand Schnitt, Details & Vibe.\nPreis-Strategie: Selbstbewusster Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nMaße: Lasse "measures" IMMER leer (""), außer im Bild steht absolut sicher ein echtes Maß.\nTitel-Vorlage: ${tpl}\nVermeide Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext(targetAcc)}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nWICHTIG: Jedes Feld muss kurz sein (KEINE ganzen Texte, KEINE Hashtags, KEINE Maße in "measures", außer wirklich nötig).\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
         if(!dAcc.genderManual && ['Frauen','Männer','Neutral'].includes(p.gender)) dAcc.gender = p.gender;
-        if(p.title)it.title=p.title; if(p.brand)it.brand=p.brand; if(p.color)it.color=p.color;
-        if(p.size)it.size=p.size; if(p.cond)it.cond=p.cond;
+        if(p.title)it.title=cleanField(p.title,80);
+        if(p.brand)it.brand=cleanField(p.brand,40);
+        if(p.color)it.color=cleanField(p.color,45);
+        if(p.size)it.size=cleanField(p.size,20);
         if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
-        if(p.style)it.style=p.style;
-        if(p.measures && !it.measures)it.measures=p.measures;
-        if(p.notes && !it.notes)it.notes=p.notes;
+        if(p.cat)it.cat=cleanField(p.cat,45);
+        if(p.style)it.style=cleanField(p.style,65);
+        if(p.notes && !it.notes)it.notes=cleanField(p.notes,160);
         it.tags=makeTags(it,true); it.aiText='';
         saveAccount(targetAcc);
         if(activeAcc === targetAcc){ syncGenderButtons(); loadForm(); renderOut(); aiStatus.textContent=`Aktualisiert (${model})`; toast(`Aktualisiert (${dAcc.gender})`); }
@@ -614,10 +624,10 @@
       if(!apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
       const base=buildText(false);
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch, produktspezifisch und mit vielen passenden Emojis im Stil der Referenzen (Archive/Niche-Vibe, Styling-Ideen, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe; KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details, KEINE erfundenen Maße). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext(targetAcc)}\n\nAktuelles Listing:\n${base}`;
+      const prompt=`Schreibe GENAU EIN Vinted-Listing für dieses eine Teil (kein doppelter Text, keine Wiederholungen). Zielgruppe: ${dAcc.gender}. KEIN "Zustand:" im Text, KEINE "Zielgruppe:"-Zeile, KEINE Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}, KEIN Preis im Text. Nutze die Blöcke 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Vermeide: ${avoided}\n\nAusgangstext:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
-        it.aiText=sanitizeOutputText(text, it);
+        it.aiText=dedupeListingText(text, it);
         if(activeAcc === targetAcc) out.textContent=it.aiText;
         (dAcc.recentHooks=dAcc.recentHooks||[]).push(it.aiText.slice(0,120));
         dAcc.recentHooks=dAcc.recentHooks.slice(-6);
@@ -672,8 +682,8 @@
 
     function saveTraining(){
       const dAcc = accData();
-      const tpl = trainTitleInput.value.trim();
-      const ex = trainExampleInput.value.trim();
+      const tpl = cleanField(trainTitleInput.value,60);
+      const ex = cleanField(trainExampleInput.value,220);
       if(tpl) dAcc.titleTpl = tpl;
       if(ex){
         dAcc.trainingBank = dAcc.trainingBank || [];
@@ -695,7 +705,6 @@
       toast('Archiv geleert');
     }
 
-    // Live-Sync zwischen Tabs/Fenstern desselben Browsers
     window.addEventListener('storage', (e) => {
       if (e.key === KEY_STORAGE) { apiKey = loadPersistedKey() || ''; return; }
       if (e.key === ACC_KEYS.Jonah || e.key === ACC_KEYS.Mats) {
