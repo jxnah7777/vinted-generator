@@ -181,14 +181,14 @@
 
   <div class="modal-bg" id="trainModal" onclick="if(event.target===this) closeModal('trainModal')">
     <div class="modal">
-      <h3>Beschreibungen trainieren (<span id="trainAcc">Jonah</span>)</h3>
+      <h3>Vorlagen &amp; Training (<span id="trainAcc">Jonah</span>)</h3>
       <div style="margin-bottom:12px;">
-        <label>Eigener Satz / Einleitung</label>
-        <input id="styleInput" />
+        <label>Titel-Vorlage</label>
+        <input id="titleTplInput" placeholder="z. B. {Marke} {Titel} · {Größe} · {Zustand}" />
       </div>
       <div style="margin-bottom:14px;">
-        <label>Beispiel-Listings &amp; Stilregeln (f&uuml;r KI &amp; Vorlage)</label>
-        <textarea id="examplesInput" style="min-height:140px;" placeholder="F&uuml;g hier 1-3 deiner besten Vinted-Beschreibungen ein, z. B. Tonfall, Ma&szlig;e, Versandhinweise..."></textarea>
+        <label>Beispielliste / Beschreibungen</label>
+        <textarea id="examplesInput" style="min-height:190px;" placeholder="Füge hier deine Lieblings-Beschreibungen als Vorlage und für die KI ein..."></textarea>
       </div>
       <div class="row" style="justify-content:flex-end;margin-top:0;">
         <button class="btn" onclick="closeModal('trainModal')">Abbrechen</button>
@@ -204,7 +204,7 @@
     const TAGS = ['#vintage','#retro','#streetwear','#y2k','#cozy','#abercrombie','#ralphlauren','#carhartt','#hollister','#oldmoney','#thrift','#vintedfinds'];
     let state = {
       acc:'Jonah', slot:0, apiKey:'',
-      styles:{ Jonah:'Ich r\u00e4ume aktuell meinen Kleiderschrank aus.', Mats:'Frisch aussortiert aus meinem Kleiderschrank.' },
+      titleTpl:{ Jonah:'{Marke} {Titel} · {Größe}', Mats:'{Marke} {Titel} · {Größe}' },
       training:{ Jonah:'', Mats:'' },
       items:Array.from({length:9},()=>({img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',price:'',notes:'',tags:'',done:false}))
     };
@@ -251,14 +251,42 @@
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
       return [...new Set([...extra,...pool])].slice(0,12).join(' ');
     }
+    function formatTitle(it){
+      const tpl = (state.titleTpl && state.titleTpl[state.acc]) || '{Marke} {Titel} · {Größe}';
+      const filled = tpl
+        .replace(/\{Marke\}/gi, it.brand || '')
+        .replace(/\{Titel\}/gi, it.title || 'Vintage Teil')
+        .replace(/\{Größe\}|\{Groesse\}/gi, it.size || '')
+        .replace(/\{Farbe\}/gi, it.color || '')
+        .replace(/\{Zustand\}/gi, it.cond || '')
+        .replace(/\s*·\s*(?=\s*·|$)/g, '')
+        .replace(/^\s*·\s*|\s*·\s*$/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      return filled || 'Vintage Teil';
+    }
     function buildText(reshuffle=false){
       const it=state.items[state.slot];
       if(reshuffle||!it.tags) it.tags=makeTags(it,reshuffle);
-      const head=`${it.title||'Vintage Teil'}${it.brand?' · '+it.brand:''}`;
-      const note=it.notes?`\n\nHinweis: ${it.notes}`:'';
-      const intro=state.styles[state.acc]||'';
-      const txt=`${head}\n\n${intro}${note}\n\n• Marke: ${it.brand||'siehe Foto'}\n• Farbe: ${it.color||'siehe Foto'}\n• Gr\u00f6\u00dfe: ${it.size||'siehe Foto'}\n• Zustand: ${it.cond}\n\nPaketrabatte aktiv · Privatverkauf, keine Garantie oder R\u00fccknahme.\n\n${it.tags}`;
-      out.textContent=txt;
+      const head = formatTitle(it);
+      const priceLine = it.price ? ` · ${it.price.replace(/\s*€?$/,'')} €` : '';
+      const lines = [
+        `${head}${priceLine}`,
+        '',
+        it.notes ? `▸ Hinweis: ${it.notes}` : '▸ Top Zustand, sauber & sofort versandbereit',
+        '',
+        'Details',
+        `• Marke: ${it.brand || 'siehe Foto'}`,
+        `• Farbe: ${it.color || 'siehe Foto'}`,
+        `• Größe: ${it.size || 'siehe Foto'}`,
+        `• Zustand: ${it.cond}`,
+        '',
+        'Paketrabatte aktiv · Privatverkauf ohne Garantie oder Rücknahme.',
+        '',
+        it.tags
+      ];
+      const txt = lines.join('\n');
+      out.textContent = txt;
       if(reshuffle){save();toast('Hashtags neu');}
       return txt;
     }
@@ -343,7 +371,7 @@
       if(id==='keyModal'){ keyInput.value=state.apiKey||''; }
       if(id==='trainModal'){
         trainAcc.textContent=state.acc;
-        styleInput.value=state.styles[state.acc]||'';
+        titleTplInput.value=(state.titleTpl && state.titleTpl[state.acc])||'{Marke} {Titel} · {Größe}';
         examplesInput.value=state.training[state.acc]||'';
       }
       document.getElementById(id).classList.add('open');
@@ -351,9 +379,10 @@
     function closeModal(id){document.getElementById(id).classList.remove('open');}
     function saveKey(){state.apiKey=keyInput.value.trim();save();closeModal('keyModal');toast('Key gespeichert');}
     function saveTraining(){
-      state.styles[state.acc]=styleInput.value.trim();
+      state.titleTpl = state.titleTpl || {};
+      state.titleTpl[state.acc]=titleTplInput.value.trim();
       state.training[state.acc]=examplesInput.value.trim();
-      save(); closeModal('trainModal'); renderOut(); toast('Training gespeichert');
+      save(); closeModal('trainModal'); renderOut(); toast('Vorlage gespeichert');
     }
 
     setAcc(state.acc); renderSlots(); loadForm(); renderOut();
