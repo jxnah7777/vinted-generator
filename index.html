@@ -152,7 +152,7 @@
             <div><label>Titel</label><input id="fTitle" oninput="sync()" /></div>
             <div><label>Marke (leer wenn unbekannt)</label><input id="fBrand" oninput="sync()" placeholder="leer lassen wenn unbekannt" /></div>
             <div><label>Farbe</label><input id="fColor" oninput="sync()" /></div>
-            <div><label>Gr&ouml;&szlig;e</label><input id="fSize" oninput="sync()" /></div>
+            <div><label>Gr&ouml;&szlig;e (nur wenn sicher)</label><input id="fSize" oninput="sync()" placeholder="z. B. EU 40 oder M – sonst leer" /></div>
             <div>
               <label>Zustand (nur Vinted-Feld)</label>
               <select id="fCond" onchange="sync()">
@@ -277,7 +277,7 @@
       }
     };
 
-    const UNKNOWN_RE = /^(unbekannt|unknown|keine\s*marke|ohne\s*marke|no\s*brand|n\/a|none|-|—)$/i;
+    const UNKNOWN_RE = /^(unbekannt|unknown|keine\s*marke|ohne\s*marke|no\s*brand|n\/a|none|-|—|\?)$/i;
 
     const makeEmptyItems = () => Array.from({length:9},()=>({
       img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
@@ -315,6 +315,17 @@
       return (!s || UNKNOWN_RE.test(s)) ? '' : s;
     }
 
+    function cleanSize(val) {
+      let s = cleanField(val, 24).replace(/^gr\.?\s*/i, '').trim();
+      if (!s || UNKNOWN_RE.test(s) || /oder|bzw\.|ca\.|ungefähr|vermutlich|schätzung/i.test(s)) return '';
+      const euMatch = s.match(/\b(?:eu\s*)?(3[2-9]|4[0-9]|5[0-4])\b/i);
+      if (euMatch) return `EU ${euMatch[1]}`;
+      const tokens = s.split(/[\s/,;|]+/).filter(Boolean);
+      const alpha = tokens.find(t => /^(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl|one\s*size)$/i.test(t));
+      if (alpha) return alpha.toUpperCase();
+      return tokens.length === 1 ? s.toUpperCase() : '';
+    }
+
     function loadAccount(acc){
       const base = makeEmptyAccount();
       try {
@@ -334,7 +345,7 @@
               title: cleanField(it.title, 80),
               brand: cleanBrand(it.brand),
               color: cleanField(it.color, 45),
-              size: cleanField(it.size, 20),
+              size: cleanSize(it.size),
               cat: cleanField(it.cat, 45),
               style: cleanField(it.style, 65),
               measures: cleanField(it.measures, 70),
@@ -418,7 +429,7 @@
     function loadForm(){
       const it = currentItem();
       fTitle.value=it.title||''; fBrand.value=cleanBrand(it.brand); fColor.value=it.color||'';
-      fSize.value=it.size||''; fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||'';
+      fSize.value=cleanSize(it.size); fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||'';
       fCat.value=it.cat||''; fStyle.value=it.style||''; fMeasures.value=it.measures||'';
       fShowMeasures.checked=!!it.showMeasures; fNotes.value=it.notes||'';
       preview.classList.toggle('show',!!it.img);
@@ -431,7 +442,7 @@
     function sync(){
       const it = currentItem();
       it.title=cleanField(fTitle.value,80); it.brand=cleanBrand(fBrand.value); it.color=cleanField(fColor.value,45);
-      it.size=cleanField(fSize.value,20); it.cond=fCond.value; it.price=fPrice.value.trim();
+      it.size=cleanSize(fSize.value); it.cond=fCond.value; it.price=fPrice.value.trim();
       it.cat=cleanField(fCat.value,45); it.style=cleanField(fStyle.value,65);
       it.measures=cleanField(fMeasures.value,70); it.showMeasures=!!fShowMeasures.checked;
       it.notes=cleanField(fNotes.value,180);
@@ -490,6 +501,18 @@
       if (!(it && it.showMeasures && it.measures)) {
         s = s.replace(/^.*Maße.*(?:\r?\n|$)/gim, '');
       }
+      // Falls KI eine zweite Größe in den Fließtext schreibt, nur die bestätigte Größe aus Details behalten
+      const sizeLines = s.match(/^- Größe:.*$/gim) || [];
+      if (sizeLines.length > 1) {
+        let seenSize = false;
+        s = s.split('\n').filter(line => {
+          if (/^- Größe:/i.test(line)) {
+            if (seenSize) return false;
+            seenSize = true;
+          }
+          return true;
+        }).join('\n');
+      }
       s = s.replace(/\n{3,}/g,'\n\n').trim();
       const lines = s.split('\n');
       const last = lines[lines.length - 1] || '';
@@ -512,11 +535,12 @@
       const head = formatTitle(it);
       const hook = pickHook(it, reshuffle);
       const brand = cleanBrand(it.brand);
+      const size = cleanSize(it.size);
       const noteLine = it.notes ? ` ${it.notes}` : '';
 
       const details = [
         it.color ? `- Farbe: ${it.color}` : null,
-        it.size ? `- Größe: ${it.size}` : null,
+        size ? `- Größe: ${size}` : null,
         brand ? `- Marke: ${brand}` : null,
         (it.showMeasures && it.measures) ? `- Maße: ${it.measures}` : null,
         it.style ? `- Stil: ${it.style}` : null
@@ -616,7 +640,7 @@
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nWICHTIG: Wenn Marke/Größe/Farbe nicht sicher erkennbar sind, lasse das Feld LEER ("") – niemals "Unbekannt".\nphotoTip: 1 kurze Randnotiz (max. 16 Wörter), wie das Foto ästhetischer wirkt (Faltenwurf, Ausschnitt, Etikett/Details, Reihenfolge). Licht/Hintergrund NUR erwähnen, wenn das Motiv komplett unlesbar ist.\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":"","photoTip":""}`;
+      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nGRÖSSE: Schreibe "size" NUR, wenn im Bild ein Größenetikett / eine klare Größe sichtbar ist – sonst IMMER "" (niemals schätzen, keine Doppelgrößen).\nMARKE/FARBE: Wenn nicht sicher erkennbar, IMMER "" (niemals "Unbekannt").\nphotoTip: 1 kurze Randnotiz (max. 16 Wörter) zu Framing/Falten/Details. Licht/Hintergrund nur bei Unlesbarkeit.\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":"","photoTip":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
@@ -624,7 +648,8 @@
         if(p.title)it.title=cleanField(p.title,80);
         it.brand=cleanBrand(p.brand);
         if(p.color)it.color=cleanField(p.color,45);
-        if(p.size)it.size=cleanField(p.size,20);
+        const aiSize = cleanSize(p.size);
+        if (aiSize) it.size = aiSize;
         if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
         if(p.cat)it.cat=cleanField(p.cat,45);
         if(p.style)it.style=cleanField(p.style,65);
@@ -646,7 +671,8 @@
       if(!apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
       const base=buildText(false);
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Schreibe GENAU EIN ruhiges, menschliches Vinted-Listing mit angenehmen Emojis (nicht übertrieben, keine Doppelungen). Zielgruppe: ${dAcc.gender}. VERBOTEN: "Kategorie:"-Zeile, "Zustand:"-Zeile, "Zielgruppe:"-Zeile, "Unbekannt", Preis im Text, Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}. Nutze 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Vermeide: ${avoided}\n\nAusgangstext:\n${base}`;
+      const sizeRule = it.size ? `Größe exakt "${it.size}" (nur einmal in 📌 Details, keine zweite Größe).` : 'KEINE Größe im Text erwähnen.';
+      const prompt=`Schreibe GENAU EIN ruhiges, menschliches Vinted-Listing mit angenehmen Emojis (nicht übertrieben, keine Doppelungen). Zielgruppe: ${dAcc.gender}. VERBOTEN: "Kategorie:"-Zeile, "Zustand:"-Zeile, "Zielgruppe:"-Zeile, "Unbekannt", Preis im Text, Doppelgrößen, Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}. ${sizeRule} Nutze 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Vermeide: ${avoided}\n\nAusgangstext:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=dedupeListingText(text, it);
@@ -666,8 +692,10 @@
       rec.onstart=()=>{listening=true;voiceBtn.classList.add('on');voiceStatus.textContent='Hört zu…';};
       rec.onresult=e=>{
         const sp=e.results[0][0].transcript; voiceStatus.textContent=sp;
-        const mSize=sp.match(/(?:größe|groesse)\s+([a-z0-9\/-]+)/i)||sp.match(/\b(xxs|xs|s|m|l|xl|xxl)\b/i);
-        if(mSize)fSize.value=mSize[1].toUpperCase();
+        const mEu=sp.match(/\b(?:eu\s*)?(3[2-9]|4[0-9]|5[0-4])\b/i);
+        const mAlpha=sp.match(/(?:größe|groesse)\s+(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl)\b/i)||sp.match(/\b(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl)\b/i);
+        if(mEu) fSize.value=`EU ${mEu[1]}`;
+        else if(mAlpha) fSize.value=mAlpha[1].toUpperCase();
         const mPrice=sp.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:euro|€)/i);
         if(mPrice)fPrice.value=mPrice[1].replace(',','.');
         fNotes.value=fNotes.value?`${fNotes.value} · ${sp}`:sp;
