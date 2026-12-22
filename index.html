@@ -105,7 +105,7 @@
     <div class="grid">
       <div>
         <div class="card">
-          <div class="card-head"><span>Stapel</span><span id="slotHint" style="color:var(--muted);font-weight:500;">1 / 9</span></div>
+          <div class="card-head"><span>Stapel (<span id="accLabel">Jonah</span>)</span><span id="slotHint" style="color:var(--muted);font-weight:500;">1 / 9</span></div>
           <div class="slots" id="slots"></div>
           <div class="drop" id="drop" onclick="fileInput.click()">
             <div style="font-weight:600;">Bild einf&uuml;gen (Strg+V) oder ablegen – startet sofort</div>
@@ -226,32 +226,8 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY = 'vinted_fin_ios_v4';
-const KEY_STORAGE = 'vinted_gemini_api_key_v1';
-function loadPersistedKey() {
-  try {
-    const direct = localStorage.getItem(KEY_STORAGE);
-    if (direct && direct.trim()) return direct.trim();
-    for (const k of ['vinted_fin_ios_v4','vinted_fin_ios_v3','vinted_fin_ios_v2','vinted_fin_ios_v1']) {
-      const raw = localStorage.getItem(k);
-      if (!raw) continue;
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.apiKey && String(parsed.apiKey).trim()) {
-        const found = String(parsed.apiKey).trim();
-        localStorage.setItem(KEY_STORAGE, found);
-        return found;
-      }
-    }
-  } catch {}
-  return '';
-}
-function savePersistedKey(val) {
-  try {
-    const clean = String(val || '').trim();
-    if (clean) localStorage.setItem(KEY_STORAGE, clean);
-    else localStorage.removeItem(KEY_STORAGE);
-  } catch {}
-}
+    const KEY = 'vinted_fin_ios_v5';
+    const KEY_STORAGE = 'vinted_gemini_api_key_v1';
     const BASE_EXAMPLES = [
 `☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.`,
 `🤎✨ Verkaufe diese super coole, warme Mütze in einem richtig schönen Braunton mit stylischem cremefarbenem Muster drauf. Die Farbkombi (Braun/Creme) passt einfach zu absolut jedem Herbst-/Winter-Outfit und gibt sofort den perfekten Y2K-, Streetwear- oder Cozy-Vibe!`
@@ -287,73 +263,134 @@ function savePersistedKey(val) {
       }
     };
 
+    const makeEmptyItems = () => Array.from({length:9},()=>({
+      img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
+      price:'',cat:'',style:'',measures:'',notes:'',hookIdx:0,aiText:'',tags:'',done:false
+    }));
+
+    function loadPersistedKey() {
+      try {
+        const direct = localStorage.getItem(KEY_STORAGE);
+        if (direct && direct.trim()) return direct.trim();
+        for (const k of ['vinted_fin_ios_v4','vinted_fin_ios_v3','vinted_fin_ios_v2','vinted_fin_ios_v1']) {
+          const raw = localStorage.getItem(k);
+          if (!raw) continue;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.apiKey && String(parsed.apiKey).trim()) {
+            const found = String(parsed.apiKey).trim();
+            localStorage.setItem(KEY_STORAGE, found);
+            return found;
+          }
+        }
+      } catch {}
+      return '';
+    }
+    function savePersistedKey(val) {
+      try {
+        const clean = String(val || '').trim();
+        if (clean) localStorage.setItem(KEY_STORAGE, clean);
+        else localStorage.removeItem(KEY_STORAGE);
+      } catch {}
+    }
+
     let state = {
-      acc:'Jonah', gender:'Neutral', slot:0, apiKey:'',
-      titleTpl:{ Jonah:'{Marke} {Titel}', Mats:'{Marke} {Titel}' },
-      trainingBank:{ Jonah:[], Mats:[] },
-      recentHooks:{ Jonah:[], Mats:[] },
-      items:Array.from({length:9},()=>({
-        img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
-        price:'',cat:'',style:'',measures:'',notes:'',hookIdx:0,aiText:'',tags:'',done:false
-      }))
+      acc:'Jonah', apiKey:'',
+      accounts:{
+        Jonah:{ slot:0, gender:'Neutral', titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems() },
+        Mats:{ slot:0, gender:'Neutral', titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems() }
+      }
     };
 
     try {
       const s = JSON.parse(localStorage.getItem(KEY)||'null');
       if (s) {
-        state = {
-          ...state, ...s,
-          titleTpl:{...state.titleTpl,...(s.titleTpl||{})},
-          trainingBank:{...state.trainingBank,...(s.trainingBank||{})},
-          recentHooks:{...state.recentHooks,...(s.recentHooks||{})}
-        };
+        if (s.accounts && (s.accounts.Jonah || s.accounts.Mats)) {
+          state.acc = s.acc === 'Mats' ? 'Mats' : 'Jonah';
+          for (const a of ['Jonah','Mats']) {
+            const src = (s.accounts && s.accounts[a]) || {};
+            state.accounts[a] = {
+              slot: typeof src.slot === 'number' ? src.slot : 0,
+              gender: src.gender || 'Neutral',
+              titleTpl: src.titleTpl || '{Marke} {Titel}',
+              trainingBank: Array.isArray(src.trainingBank) ? src.trainingBank : [],
+              recentHooks: Array.isArray(src.recentHooks) ? src.recentHooks : [],
+              items: Array.isArray(src.items) && src.items.length === 9 ? src.items : makeEmptyItems()
+            };
+          }
+        } else {
+          // Migration aus v4/älteren Ständen
+          state.acc = s.acc === 'Mats' ? 'Mats' : 'Jonah';
+          state.accounts.Jonah.slot = typeof s.slot === 'number' ? s.slot : 0;
+          state.accounts.Jonah.gender = s.gender || 'Neutral';
+          state.accounts.Jonah.titleTpl = (s.titleTpl && s.titleTpl.Jonah) || '{Marke} {Titel}';
+          state.accounts.Jonah.trainingBank = (s.trainingBank && s.trainingBank.Jonah) || [];
+          state.accounts.Jonah.recentHooks = (s.recentHooks && s.recentHooks.Jonah) || [];
+          state.accounts.Jonah.items = Array.isArray(s.items) && s.items.length === 9 ? s.items : makeEmptyItems();
+          state.accounts.Mats.titleTpl = (s.titleTpl && s.titleTpl.Mats) || '{Marke} {Titel}';
+          state.accounts.Mats.trainingBank = (s.trainingBank && s.trainingBank.Mats) || [];
+          state.accounts.Mats.recentHooks = (s.recentHooks && s.recentHooks.Mats) || [];
+        }
       }
     } catch {}
 
-    const save = () => { try { localStorage.setItem(KEY,JSON.stringify(state)); } catch {} };
+    state.apiKey = loadPersistedKey() || '';
+    const accData = () => state.accounts[state.acc];
+    const currentItem = () => accData().items[accData().slot];
+
+    const save = () => { try { localStorage.setItem(KEY,JSON.stringify({ acc:state.acc, accounts:state.accounts })); } catch {} };
     const toast = (m) => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); };
 
-    function setAcc(a){
-      state.acc=a;
-      bJonah.classList.toggle('active',a==='Jonah');
-      bMats.classList.toggle('active',a==='Mats');
-      save(); renderOut();
-    }
-    function setGender(g){
-      state.gender=g;
+    function syncGenderButtons(){
+      const g = accData().gender || 'Neutral';
       gNeutral.classList.toggle('active',g==='Neutral');
       gFrauen.classList.toggle('active',g==='Frauen');
       gMaenner.classList.toggle('active',g==='Männer');
-      const it=state.items[state.slot];
-      it.aiText='';
+    }
+
+    function setAcc(a){
+      state.acc = a === 'Mats' ? 'Mats' : 'Jonah';
+      bJonah.classList.toggle('active',state.acc==='Jonah');
+      bMats.classList.toggle('active',state.acc==='Mats');
+      accLabel.textContent = state.acc;
+      syncGenderButtons();
+      save(); renderSlots(); loadForm(); renderOut();
+    }
+
+    function setGender(g){
+      accData().gender = g;
+      syncGenderButtons();
+      const it = currentItem();
+      it.aiText = '';
       save(); renderOut();
       if(it.img && state.apiKey) runAI(false);
     }
 
     function renderSlots(){
-      slotHint.textContent = `${state.slot+1} / 9`;
+      const dAcc = accData();
+      slotHint.textContent = `${dAcc.slot+1} / 9`;
       slots.innerHTML='';
-      state.items.forEach((it,i)=>{
+      dAcc.items.forEach((it,i)=>{
         const d=document.createElement('div');
-        d.className='slot'+(i===state.slot?' active':'')+(it.done?' done':'');
-        d.onclick=()=>{state.slot=i;loadForm();renderSlots();renderOut();save();};
+        d.className='slot'+(i===dAcc.slot?' active':'')+(it.done?' done':'');
+        d.onclick=()=>{dAcc.slot=i;loadForm();renderSlots();renderOut();save();};
         d.innerHTML=it.img?`<img src="${it.img}">`:(i+1);
         slots.appendChild(d);
       });
     }
 
     function loadForm(){
-      const it=state.items[state.slot];
+      const it = currentItem();
       fTitle.value=it.title||''; fBrand.value=it.brand||''; fColor.value=it.color||'';
       fSize.value=it.size||''; fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||'';
       fCat.value=it.cat||''; fStyle.value=it.style||''; fMeasures.value=it.measures||''; fNotes.value=it.notes||'';
       preview.classList.toggle('show',!!it.img);
       if(it.img){thumb.src=it.img;fileName.textContent=it.name||'Bild';}
+      else thumb.removeAttribute('src');
       aiStatus.className='status'; aiStatus.textContent=it.img?'Bereit':'Kein Bild';
     }
 
     function sync(){
-      const it=state.items[state.slot];
+      const it = currentItem();
       it.title=fTitle.value.trim(); it.brand=fBrand.value.trim(); it.color=fColor.value.trim();
       it.size=fSize.value.trim(); it.cond=fCond.value; it.price=fPrice.value.trim();
       it.cat=fCat.value.trim(); it.style=fStyle.value.trim(); it.measures=fMeasures.value.trim(); it.notes=fNotes.value.trim();
@@ -362,28 +399,29 @@ function savePersistedKey(val) {
     }
 
     function pickHook(it, reshuffle=false){
-      const meta = GENDER_META[state.gender] || GENDER_META['Neutral'];
+      const dAcc = accData();
+      const meta = GENDER_META[dAcc.gender] || GENDER_META['Neutral'];
       const pool = meta.hooks;
-      const hist = state.recentHooks[state.acc] || [];
+      const hist = dAcc.recentHooks || [];
       if(reshuffle || typeof it.hookIdx !== 'number'){
         const candidates = pool.map((_,i)=>i).filter(i => i !== it.hookIdx && !hist.includes(pool[i]));
         const choice = (candidates.length ? candidates : pool.map((_,i)=>i))[Math.floor(Math.random()* (candidates.length || pool.length))];
         it.hookIdx = choice;
         hist.push(pool[choice]);
-        state.recentHooks[state.acc] = hist.slice(-6);
+        dAcc.recentHooks = hist.slice(-6);
       }
       return pool[it.hookIdx % pool.length];
     }
 
     function makeTags(it, shuffle=false){
-      const gTag = (GENDER_META[state.gender] || GENDER_META['Neutral']).tag;
+      const gTag = (GENDER_META[accData().gender] || GENDER_META['Neutral']).tag;
       const extra=[it.brand,it.color,it.cat].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>1);
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
       return [...new Set([gTag,...extra,...pool])].slice(0,18).join(' ');
     }
 
     function formatTitle(it){
-      const tpl = state.titleTpl[state.acc] || '{Marke} {Titel}';
+      const tpl = accData().titleTpl || '{Marke} {Titel}';
       const cleanedTpl = tpl.replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi, '');
       const raw = (cleanedTpl || '{Marke} {Titel}')
         .replace(/\{Marke\}/gi, it.brand || '')
@@ -394,7 +432,7 @@ function savePersistedKey(val) {
         .replace(/^\s*·\s*|\s*·\s*$/g, '')
         .replace(/\s{2,}/g, ' ')
         .trim();
-      const gEmoji = (GENDER_META[state.gender] || GENDER_META['Neutral']).emoji;
+      const gEmoji = (GENDER_META[accData().gender] || GENDER_META['Neutral']).emoji;
       return `${gEmoji} ${raw || 'Vintage Piece'}`;
     }
 
@@ -409,7 +447,7 @@ function savePersistedKey(val) {
     }
 
     function buildText(reshuffle=false){
-      const it=state.items[state.slot];
+      const it = currentItem();
       if(reshuffle||!it.tags) it.tags=makeTags(it,reshuffle);
       if(reshuffle) it.aiText='';
       if(it.aiText){
@@ -461,18 +499,25 @@ function savePersistedKey(val) {
 
     function renderOut(){ buildText(false); }
 
+    function clearImage(){
+      const it = currentItem();
+      it.img=''; it.name=''; it.aiText=''; it.tags=''; it.done=false;
+      thumb.removeAttribute('src');
+      save(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
+    }
+
     function onFile(file){
       if(!file||!file.type.startsWith('image/'))return;
       const r=new FileReader();
       r.onload=e=>{
-        const it=state.items[state.slot];
+        const it = currentItem();
         const hadImage = !!it.img;
         it.img=e.target.result;
         it.name=hadImage ? `${it.name || 'Bild'} + ${file.name || 'Foto'}` : (file.name||'Screenshot.png');
         it.done=false; it.aiText=''; it.tags='';
         save(); renderSlots(); loadForm(); renderOut();
         if(state.apiKey) runAI(false);
-        else aiStatus.textContent = 'Key fehlt (oben rechts einmal eintragen)';
+        else aiStatus.textContent = 'Key im Key-Menü hinterlegen';
       };
       r.readAsDataURL(file);
     }
@@ -486,12 +531,12 @@ function savePersistedKey(val) {
     });
 
     function getTrainingContext(){
-      const bank = (state.trainingBank[state.acc]||[]).map(x => x.example).filter(Boolean);
+      const bank = (accData().trainingBank||[]).map(x => x.example).filter(Boolean);
       return [...BASE_EXAMPLES, ...bank].slice(-5).join('\n---\n');
     }
 
     async function callGemini(parts){
-      const models=['gemini-3.8-flash','gemini-2.5-flash'];
+      const models=['gemini-3.8-flash','gemini-3.5-flash-lite'];
       let lastErr='Unbekannt';
       for(const model of models){
         try{
@@ -508,15 +553,16 @@ function savePersistedKey(val) {
     }
 
     async function runAI(openIfMissing=false){
-      const it=state.items[state.slot];
+      const it = currentItem();
       if(!it.img) return toast('Erst ein Bild einfügen');
-      if(!state.apiKey){ if(openIfMissing) openModal('keyModal'); return toast('Key oben rechts hinterlegen'); }
+      if(!state.apiKey){ if(openIfMissing) openModal('keyModal'); return toast('Key im Key-Menü hinterlegen'); }
       aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI aktualisiert…';
       const [meta,b64]=it.img.split(',');
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-      const tpl=(state.titleTpl[state.acc]||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
-      const avoided=(state.recentHooks[state.acc]||[]).join(' | ');
-      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${state.gender} (passe nur Emojis, Ansprache & Vibe an; schreibe KEINE Zeile "Zielgruppe:" und KEINEN Preis in die Beschreibung).\nTitel-Vorlage: ${tpl}\nVermeide diese bisherigen Formulierungen/Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      const dAcc = accData();
+      const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
+      const avoided=(dAcc.recentHooks||[]).join(' | ');
+      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${dAcc.gender} (passe nur Emojis, Ansprache & Vibe an; schreibe KEINE Zeile "Zielgruppe:" und KEINEN Preis in die Beschreibung).\nTitel-Vorlage: ${tpl}\nVermeide diese bisherigen Formulierungen/Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
@@ -535,17 +581,18 @@ function savePersistedKey(val) {
     }
 
     async function polishWithAI(){
-      const it=state.items[state.slot];
+      const it = currentItem();
       if(!state.apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
       const base=buildText(false);
-      const avoided=(state.recentHooks[state.acc]||[]).join(' | ');
-      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch und ohne Wiederholungen im Stil der Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit dem Satz "Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${state.gender} (nur für Emojis & Vibe, KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
+      const dAcc = accData();
+      const avoided=(dAcc.recentHooks||[]).join(' | ');
+      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch und ohne Wiederholungen im Stil der Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit dem Satz "Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe, KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=sanitizeOutputText(text, it);
         out.textContent=it.aiText;
-        (state.recentHooks[state.acc]=state.recentHooks[state.acc]||[]).push(it.aiText.slice(0,120));
-        state.recentHooks[state.acc]=state.recentHooks[state.acc].slice(-6);
+        (dAcc.recentHooks=dAcc.recentHooks||[]).push(it.aiText.slice(0,120));
+        dAcc.recentHooks=dAcc.recentHooks.slice(-6);
         save(); toast('Frischer KI-Text');
       }catch(err){ toast('Fehler: '+err.message); }
     }
@@ -570,18 +617,12 @@ function savePersistedKey(val) {
       rec.start();
     }
 
-    function clearImage(){
-      const it=state.items[state.slot];
-      it.img=''; it.name=''; it.aiText=''; it.tags=''; it.done=false;
-      thumb.removeAttribute('src');
-      save(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
-    }
     function copyAll(){navigator.clipboard.writeText(buildText(false));toast('Kopiert');}
-    function copyPart(k){const it=state.items[state.slot];navigator.clipboard.writeText(k==='title'?formatTitle(it):(it.price||''));toast('Kopiert');}
-    function doneAndOpen(){copyAll();state.items[state.slot].done=true;save();renderSlots();window.open('https://www.vinted.de/items/new','_blank','noopener');}
+    function copyPart(k){const it=currentItem();navigator.clipboard.writeText(k==='title'?formatTitle(it):(it.price||''));toast('Kopiert');}
+    function doneAndOpen(){copyAll();currentItem().done=true;save();renderSlots();window.open('https://www.vinted.de/items/new','_blank','noopener');}
 
     function renderTrainArchive(){
-      const bank = state.trainingBank[state.acc] || [];
+      const bank = accData().trainingBank || [];
       trainCount.textContent = bank.length;
       trainArchive.textContent = bank.length
         ? bank.map((entry, idx) => `#${idx+1} [${entry.titleTpl||'Standard'}]\n${entry.example}`).join('\n\n')
@@ -602,12 +643,13 @@ function savePersistedKey(val) {
     function saveKey(){state.apiKey=keyInput.value.trim();savePersistedKey(state.apiKey);save();closeModal('keyModal');toast('Key für dieses Gerät gespeichert');}
 
     function saveTraining(){
+      const dAcc = accData();
       const tpl = trainTitleInput.value.trim();
       const ex = trainExampleInput.value.trim();
-      if(tpl) state.titleTpl[state.acc] = tpl;
+      if(tpl) dAcc.titleTpl = tpl;
       if(ex){
-        state.trainingBank[state.acc] = state.trainingBank[state.acc] || [];
-        state.trainingBank[state.acc].push({ titleTpl: tpl || state.titleTpl[state.acc], example: ex });
+        dAcc.trainingBank = dAcc.trainingBank || [];
+        dAcc.trainingBank.push({ titleTpl: tpl || dAcc.titleTpl, example: ex });
       }
       save();
       trainTitleInput.value='';
@@ -619,13 +661,13 @@ function savePersistedKey(val) {
     }
 
     function clearTrainingBank(){
-      state.trainingBank[state.acc] = [];
+      accData().trainingBank = [];
       save();
       renderTrainArchive();
       toast('Archiv geleert');
     }
 
-    setAcc(state.acc); setGender(state.gender); renderSlots(); loadForm(); renderOut();
+    setAcc(state.acc);
   </script>
 </body>
 </html>
