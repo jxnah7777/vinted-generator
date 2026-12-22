@@ -3,763 +3,206 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Vinted Studio</title>
+  <title>Vinted Listing Generator - Jonah & Mats</title>
   <style>
-    :root {
-      --bg: #090b0f;
-      --surface: #11151d;
-      --surface-2: #171c27;
-      --line: rgba(255, 255, 255, 0.08);
-      --line-strong: rgba(255, 255, 255, 0.16);
-      --text: #f5f7fa;
-      --muted: #8b95a5;
-      --accent: #14b8a6;
-      --accent-ink: #041210;
-      --ok: #22c55e;
-      --radius: 16px;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      min-height: 100vh;
-    }
-
-    .app {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 18px 16px 40px;
-      display: grid;
-      gap: 14px;
-    }
-
-    .topbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-    }
-
-    .brand { display: flex; align-items: center; gap: 12px; }
-
-    .mark {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      background: var(--text);
-      color: var(--bg);
-      display: grid;
-      place-items: center;
-      font-weight: 800;
-      font-size: 15px;
-      letter-spacing: -0.03em;
-    }
-
-    .title-wrap h1 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.02em; }
-    .title-wrap p { margin: 2px 0 0; font-size: 0.78rem; color: var(--muted); }
-
-    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-    .switch {
-      display: inline-flex;
-      background: var(--surface-2);
-      border: 1px solid var(--line);
-      border-radius: 10px;
-      padding: 3px;
-    }
-
-    .switch button {
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .switch button.active { background: var(--text); color: var(--bg); }
-
-    button, .link-btn {
-      appearance: none;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      color: var(--text);
-      padding: 8px 13px;
-      border-radius: 10px;
-      font-size: 0.83rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: border-color 0.15s ease, background 0.15s ease, transform 0.08s ease;
-    }
-
-    button:hover, .link-btn:hover { border-color: var(--line-strong); background: #1e2534; }
-    button:active { transform: scale(0.985); }
-
-    button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-    button.primary:hover { background: #1ad1bd; border-color: #1ad1bd; }
-
-    button.ghost { background: transparent; }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 16px;
-    }
-
-    .card-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 12px;
-    }
-
-    .card-title { margin: 0; font-size: 0.84rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
-    .meta-pill { font-size: 0.76rem; color: var(--muted); }
-
-    .stack {
-      display: grid;
-      grid-template-columns: repeat(9, minmax(84px, 1fr));
-      gap: 8px;
-      overflow-x: auto;
-    }
-
-    .slot {
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-      border-radius: 12px;
-      padding: 6px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      text-align: left;
-      min-height: 98px;
-    }
-
-    .slot.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
-    .slot.done { border-color: rgba(34, 197, 94, 0.45); }
-
-    .slot-img {
-      width: 100%;
-      height: 50px;
-      border-radius: 8px;
-      background: var(--bg);
-      display: grid;
-      place-items: center;
-      overflow: hidden;
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    .slot-img img { width: 100%; height: 100%; object-fit: cover; }
-
-    .slot-name { font-size: 0.72rem; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .slot-foot { font-size: 0.67rem; color: var(--muted); display: flex; justify-content: space-between; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 14px;
-    }
-
-    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
-
-    .drop {
-      border: 1px dashed var(--line-strong);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--bg);
-    }
-
-    .drop.drag { border-color: var(--accent); background: rgba(20, 184, 166, 0.08); }
-
-    .photo-bar { display: flex; flex-wrap: wrap; gap: 7px; }
-
-    .thumbs {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .thumb {
-      position: relative;
-      aspect-ratio: 1;
-      border-radius: 10px;
-      overflow: hidden;
-      border: 1px solid var(--line);
-      background: var(--surface-2);
-    }
-
-    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-
-    .thumb button {
-      position: absolute;
-      top: 4px;
-      right: 4px;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border-radius: 6px;
-      justify-content: center;
-      background: rgba(9, 11, 15, 0.85);
-      font-size: 0.75rem;
-    }
-
-    .cam { display: none; margin-top: 10px; }
-    .cam.open { display: block; }
-    video { width: 100%; max-height: 250px; border-radius: 10px; background: #000; object-fit: cover; }
-
-    .form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    @media (max-width: 540px) { .form { grid-template-columns: 1fr; } }
-    .span-2 { grid-column: 1 / -1; }
-
-    label { display: block; font-size: 0.73rem; color: var(--muted); margin-bottom: 4px; }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--bg);
-      border: 1px solid var(--line);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 9px 11px;
-      font-size: 0.86rem;
-      font-family: inherit;
-    }
-
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
-
-    textarea.out { min-height: 285px; resize: vertical; line-height: 1.55; font-size: 0.84rem; }
-
-    .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
-
-    details { margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
-    summary { font-size: 0.78rem; color: var(--muted); cursor: pointer; font-weight: 600; }
-
-    .hint { font-size: 0.74rem; color: var(--muted); margin-top: 10px; }
-
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: 20px;
-      transform: translate(-50%, 12px);
-      background: var(--text);
-      color: var(--bg);
-      padding: 9px 16px;
-      border-radius: 999px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.16s ease, transform 0.16s ease;
-      z-index: 99;
-    }
-
-    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    :root { --bg:#0b0f14; --panel:#121821; --panel-2:#18212d; --border:#253244; --text:#eef3f8; --muted:#93a4b8; --teal:#09B1BA; --emerald:#10b981; --danger:#ef4444; --radius:14px; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:radial-gradient(circle at top right,rgba(9,177,186,0.12),transparent 35%),var(--bg); color:var(--text); min-height:100vh; padding:16px; }
+    .container { max-width:1280px; margin:0 auto; }
+    header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; padding:14px 18px; background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); }
+    .brand { display:flex; align-items:center; gap:12px; }
+    .logo { width:40px; height:40px; border-radius:10px; background:linear-gradient(135deg,var(--teal),var(--emerald)); display:grid; place-items:center; font-weight:800; font-size:20px; color:#062124; }
+    .brand p { font-size:0.8rem; color:var(--muted); }
+    .header-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .account-switch { display:flex; background:var(--bg); border:1px solid var(--border); border-radius:10px; padding:3px; }
+    .account-btn { border:none; background:transparent; color:var(--muted); padding:7px 14px; border-radius:8px; font-weight:600; cursor:pointer; }
+    .account-btn.active { background:var(--teal); color:#041e20; }
+    .btn { border:1px solid var(--border); background:var(--panel-2); color:var(--text); padding:9px 14px; border-radius:10px; font-weight:600; font-size:0.86rem; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+    .btn-primary { background:var(--teal); border-color:var(--teal); color:#041f21; }
+    .btn-emerald { background:var(--emerald); border-color:var(--emerald); color:#052218; }
+    .btn-danger { background:rgba(239,68,68,0.12); border-color:rgba(239,68,68,0.35); color:#fca5a5; }
+    .btn-voice { background:linear-gradient(135deg,#ef4444,#f97316); border:none; color:#fff; font-weight:700; }
+    .btn-voice.listening { animation:pulse 1.1s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.03)} }
+    .grid { display:grid; grid-template-columns:1.08fr 0.92fr; gap:16px; }
+    @media (max-width:960px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px; }
+    .card-title { display:flex; align-items:center; justify-content:space-between; font-size:0.95rem; font-weight:700; margin-bottom:12px; }
+    .badge { font-size:0.72rem; font-weight:700; padding:3px 8px; border-radius:999px; background:rgba(9,177,186,0.14); color:var(--teal); border:1px solid rgba(9,177,186,0.3); }
+    .queue-bar { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); gap:6px; margin-bottom:12px; }
+    .slot { aspect-ratio:1; border-radius:10px; border:1px dashed var(--border); background:var(--bg); display:grid; place-items:center; font-size:0.75rem; color:var(--muted); cursor:pointer; position:relative; overflow:hidden; }
+    .slot img { width:100%; height:100%; object-fit:cover; }
+    .slot.active { border:2px solid var(--teal); }
+    .slot.done::after { content:"OK"; position:absolute; inset:0; background:rgba(16,185,129,0.78); color:#032216; font-weight:900; display:grid; place-items:center; }
+    .dropzone { border:2px dashed var(--border); border-radius:12px; padding:18px; text-align:center; background:rgba(11,15,20,0.55); cursor:pointer; }
+    .dropzone.dragover { border-color:var(--teal); background:rgba(9,177,186,0.08); }
+    .drop-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:12px; }
+    .preview-thumb-row { display:flex; align-items:center; gap:12px; margin-top:12px; padding:10px; border-radius:10px; background:var(--bg); border:1px solid var(--border); }
+    .preview-thumb-row img { width:68px; height:68px; object-fit:cover; border-radius:8px; }
+    .color-pill { display:inline-flex; align-items:center; gap:6px; padding:3px 9px; border-radius:999px; font-size:0.78rem; background:var(--panel-2); border:1px solid var(--border); }
+    .color-dot { width:11px; height:11px; border-radius:50%; }
+    .form-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+    @media (max-width:560px){ .form-grid{grid-template-columns:1fr;} }
+    .field { display:flex; flex-direction:column; gap:5px; }
+    .field.full { grid-column:1/-1; }
+    label { font-size:0.78rem; color:var(--muted); font-weight:600; }
+    input,select,textarea { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:9px; padding:9px 11px; font-size:0.88rem; font-family:inherit; }
+    .voice-box { background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.35); border-radius:12px; padding:12px; margin-bottom:12px; }
+    .voice-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+    .voice-status { font-size:0.82rem; color:#fed7aa; flex:1; }
+    .output-box { background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:14px; white-space:pre-wrap; font-size:0.88rem; min-height:310px; max-height:520px; overflow-y:auto; }
+    .output-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+    .toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--emerald); color:#032117; font-weight:700; padding:10px 18px; border-radius:999px; opacity:0; pointer-events:none; transition:0.2s; z-index:99; }
+    .toast.show { opacity:1; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.72); display:none; place-items:center; padding:16px; z-index:100; }
+    .modal-backdrop.open { display:grid; }
+    .modal { width:100%; max-width:560px; background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:18px; }
+    .hint { font-size:0.78rem; color:var(--muted); }
   </style>
 </head>
 <body>
-  <div class="app">
-    <header class="topbar">
+  <div class="container">
+    <header>
       <div class="brand">
-        <div class="mark">V</div>
-        <div class="title-wrap">
-          <h1>Vinted Studio</h1>
-          <p id="sub-status">Bereit · Stapel 0/9</p>
+        <div class="logo">V</div>
+        <div>
+          <h1>Vinted Listing Generator</h1>
+          <p>100 % im Browser - Kein PC/Server im Hintergrund - Screenshots & Redeknopf</p>
         </div>
       </div>
-      <div class="controls">
-        <div class="switch">
-          <button type="button" id="acc-Jonah" class="active">Jonah</button>
-          <button type="button" id="acc-Mats">Mats</button>
+      <div class="header-actions">
+        <div class="account-switch">
+          <button class="account-btn active" id="accJonah" onclick="setAccount('Jonah')">Jonah</button>
+          <button class="account-btn" id="accMats" onclick="setAccount('Mats')">Mats</button>
         </div>
-        <button type="button" id="btn-next">+ Neu</button>
-        <button type="button" class="ghost" id="btn-clear">Leeren</button>
-        <a class="link-btn" href="https://www.vinted.de/items/new" target="_blank" rel="noopener noreferrer">Vinted ↗</a>
+        <button class="btn" onclick="openModal('settingsModal')">KI-Key & Stil</button>
       </div>
     </header>
-
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">Stapel</h2>
-        <span class="meta-pill" id="slot-pill">Artikel 1 · Offen</span>
-      </div>
-      <div class="stack" id="stack"></div>
-    </section>
-
     <div class="grid">
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">Fotos & Auto-Fill</h2>
-          <span class="meta-pill" id="ai-pill">Lokal</span>
-        </div>
-
-        <div class="drop" id="drop">
-          <div class="photo-bar">
-            <label class="link-btn" style="margin:0;">
-              Foto
-              <input id="in-cam" type="file" accept="image/*" capture="environment" multiple hidden />
-            </label>
-            <button type="button" id="btn-live">Live-Cam</button>
-            <label class="link-btn" style="margin:0;">
-              Galerie
-              <input id="in-files" type="file" accept="image/*" multiple hidden />
-            </label>
-            <button type="button" class="primary" id="btn-done-photos">Fertig mit Bildern</button>
-            <button type="button" class="ghost" id="btn-dl">Sichern</button>
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>1. Stapel (bis zu 9 Artikel)</span>
+            <button class="btn btn-danger" style="padding:5px 10px;font-size:0.75rem;" onclick="clearCurrentSlot()">Slot leeren</button>
           </div>
-
-          <div class="cam" id="cam">
-            <video id="video" playsinline autoplay muted></video>
-            <canvas id="canvas" hidden></canvas>
-            <div class="bar">
-              <button type="button" class="primary" id="btn-snap">Knipsen</button>
-              <button type="button" id="btn-cam-done">Fertig</button>
-              <button type="button" class="ghost" id="btn-cam-close">Schließen</button>
+          <div class="queue-bar" id="queueBar"></div>
+          <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+            <strong>Bild / Screenshot ablegen oder Strg+V druecken</strong>
+            <div class="drop-actions" onclick="event.stopPropagation()">
+              <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">Datei / Screenshot</button>
+              <button class="btn" onclick="document.getElementById('cameraInput').click()">Handy-Kamera</button>
+              <button class="btn btn-emerald" onclick="analyzeWithAI()">KI-Erkennung starten</button>
             </div>
           </div>
-
-          <div class="thumbs" id="thumbs"></div>
-        </div>
-
-        <div class="form">
-          <div class="span-2">
-            <label for="note">Kurz-Hinweis</label>
-            <input id="note" type="text" placeholder="z. B. Gr. L, Abercrombie, neu mit Etikett, 24€" />
-          </div>
-          <div>
-            <label for="title">Titel</label>
-            <input id="title" type="text" />
-          </div>
-          <div>
-            <label for="price">Preis (€)</label>
-            <input id="price" type="text" />
-          </div>
-          <div>
-            <label for="brand">Marke</label>
-            <input id="brand" type="text" />
-          </div>
-          <div>
-            <label for="size">Größe</label>
-            <input id="size" type="text" />
-          </div>
-          <div>
-            <label for="condition">Zustand</label>
-            <select id="condition">
-              <option>Neu mit Etikett</option>
-              <option>Neu ohne Etikett</option>
-              <option selected>Sehr gut</option>
-              <option>Gut</option>
-              <option>Zufriedenstellend</option>
-            </select>
-          </div>
-          <div>
-            <label for="category">Artikel</label>
-            <input id="category" type="text" />
-          </div>
-          <div>
-            <label for="color">Farbe</label>
-            <input id="color" type="text" />
-          </div>
-          <div>
-            <label for="style">Style</label>
-            <input id="style" type="text" />
+          <input type="file" id="fileInput" accept="image/*" hidden onchange="handleFile(this.files[0])" />
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden onchange="handleFile(this.files[0])" />
+          <div class="preview-thumb-row" id="imageMeta" style="display:none;">
+            <img id="previewImg" src="" alt="Vorschau" />
+            <div style="flex:1;">
+              <div style="font-weight:600;font-size:0.86rem;" id="fileNameLabel">Bild geladen</div>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;">
+                <span class="color-pill"><span class="color-dot" id="colorDot"></span><span id="detectedColorText">Farbe wird erkannt...</span></span>
+                <span class="badge" id="aiStatusBadge">Auto-Farbe aktiv</span>
+              </div>
+            </div>
           </div>
         </div>
-
-        <details>
-          <summary>Vision-KI Worker-URL (optional)</summary>
-          <div style="margin-top:8px;">
-            <input id="endpoint" type="url" placeholder="https://dein-worker.workers.dev" />
+        <div class="card">
+          <div class="card-title"><span>2. Redeknopf (Spracheingabe)</span><span class="badge">Handy & PC</span></div>
+          <div class="voice-box">
+            <div class="voice-row">
+              <button class="btn btn-voice" id="voiceBtn" onclick="toggleVoice()">Redeknopf druecken</button>
+              <div class="voice-status" id="voiceStatus">Sag z. B.: "Groesse L, kleiner Fleck am Aermel, 18 Euro"</div>
+            </div>
           </div>
-        </details>
-      </section>
-
-      <section class="card">
-        <div class="card-head">
-          <h2 class="card-title">Listing</h2>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" id="btn-copy-title">Titel</button>
-            <button type="button" id="btn-copy-desc">Text</button>
-            <button type="button" class="ghost" id="btn-regen">Neu</button>
+          <div class="form-grid">
+            <div class="field"><label>Titel / Artikeltyp</label><input id="fTitle" oninput="saveAndRender()" /></div>
+            <div class="field"><label>Kategorie</label><input id="fCategory" oninput="saveAndRender()" /></div>
+            <div class="field"><label>Marke</label><input id="fBrand" oninput="saveAndRender()" /></div>
+            <div class="field"><label>Farbe & Design</label><input id="fColor" oninput="saveAndRender()" /></div>
+            <div class="field"><label>Groesse / Passform</label><input id="fSize" oninput="saveAndRender()" /></div>
+            <div class="field">
+              <label>Zustand</label>
+              <select id="fCondition" onchange="saveAndRender()">
+                <option value="Sehr gut">Sehr gut</option>
+                <option value="Neu ohne Etikett">Neu ohne Etikett</option>
+                <option value="Neu mit Etikett">Neu mit Etikett</option>
+                <option value="Gut">Gut</option>
+                <option value="Zufriedenstellend">Zufriedenstellend</option>
+              </select>
+            </div>
+            <div class="field"><label>Preis (EUR)</label><input id="fPrice" oninput="saveAndRender()" /></div>
+            <div class="field">
+              <label>Vibe / Stil</label>
+              <select id="fVibe" onchange="saveAndRender()">
+                <option value="Cozy & Vintage">Cozy & Vintage</option>
+                <option value="Y2K & Streetwear">Y2K & Streetwear</option>
+                <option value="Old Money & Clean">Old Money & Clean</option>
+                <option value="Gorpcore & Outdoor">Gorpcore & Outdoor</option>
+                <option value="Retro & Archiv">Retro & Archiv</option>
+              </select>
+            </div>
+            <div class="field full"><label>Maengel / Flecken / Extra-Hinweis</label><textarea id="fNotes" oninput="saveAndRender()"></textarea></div>
           </div>
         </div>
-
-        <textarea id="out" class="out"></textarea>
-
-        <div class="bar">
-          <button type="button" class="primary" id="btn-send">Kopieren & Vinted</button>
-          <button type="button" id="btn-mark">Erledigt</button>
-          <label style="display:inline-flex;align-items:center;gap:6px;margin:0;cursor:pointer;">
-            <input type="checkbox" id="opt-open" checked style="width:auto;" />
-            Tab öffnen
-          </label>
+      </div>
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>3. Fertiges Listing (<span id="activeAccountLabel">Jonah</span>)</span>
+            <button class="btn" style="padding:5px 10px;font-size:0.75rem;" onclick="regenerateHashtags()">Hashtags neu</button>
+          </div>
+          <div class="output-box" id="outputBox"></div>
+          <div class="output-actions">
+            <button class="btn btn-primary" onclick="copyText('all')">Komplett kopieren</button>
+            <button class="btn btn-emerald" onclick="finishAndOpenVinted()">Kopieren & Vinted oeffnen</button>
+            <button class="btn" onclick="copyText('title')">Titel kopieren</button>
+            <button class="btn" onclick="copyText('price')">Preis kopieren</button>
+          </div>
         </div>
-
-        <p class="hint">Browser dürfen fremde Vinted-Felder nicht direkt ausfüllen – beim Senden wird alles kopiert, abgehakt und Vinted geöffnet.</p>
-      </section>
+      </div>
     </div>
   </div>
-
-  <div class="toast" id="toast"></div>
-
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal">
+      <div class="card-title"><span>KI-Key & Beispiel-Beschreibung</span><button class="btn" onclick="closeModal('settingsModal')">X</button></div>
+      <div class="field" style="margin-bottom:12px;"><label>Gemini API-Key (lokal im Browser)</label><input type="password" id="geminiKeyInput" /></div>
+      <div class="field" style="margin-bottom:14px;"><label>Kleiderschrank-Satz (<span id="modalAccName">Jonah</span>)</label><textarea id="styleExampleInput"></textarea></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;"><button class="btn btn-primary" onclick="saveSettings()">Speichern</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast">Kopiert!</div>
   <script>
-    (() => {
-      const MAX = 9;
-      const KEY = "vinted_studio_v4";
-      const BRANDS = ["Abercrombie & Fitch","Hollister","Ralph Lauren","Tommy Hilfiger","Nike","Adidas","Carhartt","Dickies","Levi's","Zara","Stüssy","Supreme","The North Face","Lacoste"];
-      const PREMIUM = new Set(["Abercrombie & Fitch","Ralph Lauren","Carhartt","Stüssy","Supreme","The North Face","Tommy Hilfiger","Lacoste"]);
-      const CATS = [
-        { k: ["hoodie","kapuzenpulli"], l: "Hoodie", p: 20 },
-        { k: ["pullover","sweatshirt","strick"], l: "Pullover", p: 17 },
-        { k: ["jeans","denim","cargo","hose"], l: "Hose", p: 19 },
-        { k: ["jacke","jacket","puffer","blouson"], l: "Jacke", p: 28 },
-        { k: ["shirt","tee","longsleeve","hemd"], l: "Shirt", p: 11 },
-        { k: ["sneaker","schuhe","boots"], l: "Schuhe", p: 26 }
-      ];
-      const STYLES = [
-        { k: ["y2k","2000"], l: "Y2K" },
-        { k: ["vintage","90s","retro"], l: "Vintage" },
-        { k: ["streetwear","baggy"], l: "Streetwear" },
-        { k: ["clean","minimal"], l: "Minimal" }
-      ];
-
-      const empty = (i, account = "Jonah") => ({
-        id: i + "_" + Math.random().toString(36).slice(2, 7),
-        account, done: false, photos: [], note: "", title: "", price: "",
-        brand: "", size: "", condition: "Sehr gut", category: "", color: "", style: "Streetwear", text: ""
-      });
-
-      const load = () => {
-        try {
-          const d = JSON.parse(localStorage.getItem(KEY) || "null");
-          if (d && Array.isArray(d.items) && d.items.length === MAX) return d;
-        } catch {}
-        return { activeAccount: "Jonah", idx: 0, open: true, endpoint: "", items: Array.from({ length: MAX }, (_, i) => empty(i)) };
-      };
-
-      let state = load();
-      let stream = null;
-      const $ = (id) => document.getElementById(id);
-      const item = () => state.items[state.idx];
-
-      const toast = (m) => {
-        const el = $("toast");
-        el.textContent = m;
-        el.classList.add("show");
-        clearTimeout(toast._t);
-        toast._t = setTimeout(() => el.classList.remove("show"), 1900);
-      };
-
-      const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast("Speicher voll"); } };
-
-      const estPrice = (it) => {
-        let p = (CATS.find(c => c.l.toLowerCase() === (it.category || "").toLowerCase())?.p) || 15;
-        if (it.brand) p += PREMIUM.has(it.brand) ? 7 : 3;
-        if (it.condition === "Neu mit Etikett") p += 6;
-        else if (it.condition === "Neu ohne Etikett") p += 3;
-        else if (it.condition === "Gut") p -= 2;
-        return String(Math.max(5, p));
-      };
-
-      const parseNote = (it) => {
-        const raw = (it.note || "").trim();
-        if (!raw) return;
-        const low = raw.toLowerCase();
-        const pm = raw.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur)?(?=\s|$|,)/i);
-        if (pm) it.price = pm[1].replace(",", ".");
-        const sm = raw.match(/(?:gr\.?|size)?\s*\b(xxs|xs|s|m|l|xl|xxl|\d{2})\b/i);
-        if (sm) it.size = sm[1].toUpperCase();
-        if (low.includes("etikett")) it.condition = "Neu mit Etikett";
-        else if (low.includes("neu")) it.condition = "Neu ohne Etikett";
-        for (const b of BRANDS) if (low.includes(b.toLowerCase())) { it.brand = b; break; }
-        for (const c of CATS) if (c.k.some(k => low.includes(k))) { it.category = c.l; break; }
-        for (const s of STYLES) if (s.k.some(k => low.includes(k))) { it.style = s.l; break; }
-        const parts = [it.brand, it.style, it.category, it.size ? "Gr. " + it.size : ""].filter(Boolean);
-        it.title = parts.length >= 2 ? parts.join(" ") : raw.split(",")[0].trim().slice(0, 60);
-      };
-
-      const detectColor = (src) => new Promise((res) => {
-        const img = new Image();
-        img.onload = () => {
-          const c = document.createElement("canvas");
-          c.width = 40; c.height = 40;
-          const ctx = c.getContext("2d");
-          ctx.drawImage(img, 0, 0, 40, 40);
-          const { data } = ctx.getImageData(0, 0, 40, 40);
-          let r = 0, g = 0, b = 0, n = 0;
-          for (let i = 0; i < data.length; i += 16) {
-            if (data[i + 3] < 128) continue;
-            r += data[i]; g += data[i + 1]; b += data[i + 2]; n++;
-          }
-          if (!n) return res("Mix");
-          r /= n; g /= n; b /= n;
-          const max = Math.max(r, g, b), min = Math.min(r, g, b), sat = max ? (max - min) / max : 0;
-          if (max < 55) return res("Schwarz");
-          if (min > 205 && sat < 0.14) return res("Weiß");
-          if (sat < 0.16) return res(max > 135 ? "Grau" : "Anthrazit");
-          if (r > 165 && g > 125 && b < 105) return res("Beige");
-          if (r > 130 && g < 95 && b < 80) return res("Braun");
-          if (r >= g && r >= b) return res(g > 135 ? "Gelb" : g > 85 ? "Orange" : "Rot");
-          if (g > r && g >= b) return res("Grün");
-          res(r > 120 ? "Lila" : "Blau");
-        };
-        img.onerror = () => res("Mix");
-        img.src = src;
-      });
-
-      const compress = (file) => new Promise((res, rej) => {
-        const rd = new FileReader();
-        rd.onerror = rej;
-        rd.onload = () => {
-          const img = new Image();
-          img.onerror = rej;
-          img.onload = () => {
-            const maxS = 1100;
-            let { width: w, height: h } = img;
-            if (w > h && w > maxS) { h = Math.round(h * maxS / w); w = maxS; }
-            else if (h >= w && h > maxS) { w = Math.round(w * maxS / h); h = maxS; }
-            const c = document.createElement("canvas");
-            c.width = w; c.height = h;
-            c.getContext("2d").drawImage(img, 0, 0, w, h);
-            res(c.toDataURL("image/jpeg", 0.8));
-          };
-          img.src = rd.result;
-        };
-        rd.readAsDataURL(file);
-      });
-
-      const buildText = (it) => {
-        const title = it.title.trim() || [it.brand, it.category].filter(Boolean).join(" ") || "Artikel";
-        const tags = ["#Vinted","#VintedDeutschland","#SecondHand","#Vintage","#Y2K","#Streetwear"];
-        for (const v of [it.brand, it.category, it.style, it.color]) {
-          const clean = (v || "").replace(/[^a-zA-Z0-9äöüÄÖÜß]/g, "");
-          if (clean && clean !== "Mix") tags.push("#" + clean);
-        }
-        return [
-          title, "",
-          `Gepflegtes ${it.category || "Teil"} aus meinem Kleiderschrank – unkompliziert kombinierbar.`, "",
-          `• Marke: ${it.brand || "Keine Angabe"}`,
-          `• Größe: ${it.size || "Siehe Foto"}`,
-          `• Zustand: ${it.condition}`,
-          `• Farbe: ${it.color || "Siehe Foto"}`,
-          it.price ? `• Preis: ${it.price} €` : `• Preisvorschlag willkommen`, "",
-          `Paketpreise möglich · Privatverkauf · schneller Versand.`, "",
-          Array.from(new Set(tags)).slice(0, 12).join(" ")
-        ].join("\n");
-      };
-
-      const render = () => {
-        const it = item();
-        $("acc-Jonah").classList.toggle("active", state.activeAccount === "Jonah");
-        $("acc-Mats").classList.toggle("active", state.activeAccount === "Mats");
-        $("note").value = it.note;
-        $("title").value = it.title;
-        $("price").value = it.price;
-        $("brand").value = it.brand;
-        $("size").value = it.size;
-        $("condition").value = it.condition;
-        $("category").value = it.category;
-        $("color").value = it.color;
-        $("style").value = it.style;
-        $("endpoint").value = state.endpoint || "";
-        if (!it.text) it.text = buildText(it);
-        $("out").value = it.text;
-        $("opt-open").checked = state.open !== false;
-        $("slot-pill").textContent = `Artikel ${state.idx + 1} · ${it.done ? "Erledigt" : "Offen"}`;
-        $("btn-mark").textContent = it.done ? "Offen" : "Erledigt";
-
-        const used = state.items.filter(x => x.photos.length || x.title || x.note).length;
-        $("sub-status").textContent = `${state.activeAccount} · Stapel ${used}/${MAX}`;
-
-        $("thumbs").innerHTML = "";
-        it.photos.forEach((src, i) => {
-          const d = document.createElement("div");
-          d.className = "thumb";
-          d.innerHTML = `<img src="${src}" alt="" /><button type="button">×</button>`;
-          d.querySelector("button").onclick = () => { it.photos.splice(i, 1); save(); render(); };
-          $("thumbs").appendChild(d);
-        });
-
-        $("stack").innerHTML = "";
-        state.items.forEach((x, i) => {
-          const b = document.createElement("button");
-          b.type = "button";
-          b.className = "slot" + (i === state.idx ? " active" : "") + (x.done ? " done" : "");
-          b.innerHTML = `
-            <div class="slot-img">${x.photos[0] ? `<img src="${x.photos[0]}" alt="" />` : `#${i + 1}`}</div>
-            <div class="slot-name">${x.title || x.note || `Artikel ${i + 1}`}</div>
-            <div class="slot-foot"><span>${x.price ? x.price + "€" : x.photos.length + " Foto"}</span><span>${x.done ? "✓" : x.account[0]}</span></div>
-          `;
-          b.onclick = () => { state.idx = i; save(); render(); };
-          $("stack").appendChild(b);
-        });
-      };
-
-      const stopCam = () => {
-        if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
-        $("cam").classList.remove("open");
-      };
-
-      const finishPhotos = async () => {
-        stopCam();
-        const it = item();
-        it.account = state.activeAccount;
-        parseNote(it);
-        if (it.photos.length && !it.color) it.color = await detectColor(it.photos[it.photos.length - 1]);
-
-        if (state.endpoint && it.photos.length) {
-          $("ai-pill").textContent = "KI…";
-          try {
-            const r = await fetch(state.endpoint, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ image: it.photos[0], quickNote: it.note })
-            });
-            if (r.ok) {
-              const d = await r.json();
-              for (const k of ["title","brand","category","size","condition","color","style","price"]) {
-                if (d[k]) it[k] = String(d[k]);
-              }
-              $("ai-pill").textContent = "KI";
-            } else $("ai-pill").textContent = "Lokal";
-          } catch { $("ai-pill").textContent = "Lokal"; }
-        }
-
-        if (!it.category) it.category = "Streetwear";
-        if (!it.price) it.price = estPrice(it);
-        if (!it.title) it.title = [it.brand, it.style, it.category, it.color].filter(Boolean).slice(0, 4).join(" ");
-        it.text = buildText(it);
-        save(); render();
-        toast("Auto-Fill fertig");
-      };
-
-      const copy = async (txt) => {
-        try { await navigator.clipboard.writeText(txt); return true; }
-        catch {
-          const ta = document.createElement("textarea");
-          ta.value = txt; document.body.appendChild(ta); ta.select();
-          const ok = document.execCommand("copy"); ta.remove(); return ok;
-        }
-      };
-
-      const addFiles = async (files) => {
-        const list = Array.from(files || []).filter(f => f.type.startsWith("image/"));
-        if (!list.length) return;
-        for (const f of list) item().photos.push(await compress(f));
-        save(); render();
-        toast(`${list.length} Foto(s) drin`);
-      };
-
-      $("acc-Jonah").onclick = () => { state.activeAccount = "Jonah"; item().account = "Jonah"; save(); render(); };
-      $("acc-Mats").onclick = () => { state.activeAccount = "Mats"; item().account = "Mats"; save(); render(); };
-      $("in-cam").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
-      $("in-files").onchange = (e) => { addFiles(e.target.files); e.target.value = ""; };
-      $("btn-done-photos").onclick = finishPhotos;
-      $("btn-cam-done").onclick = finishPhotos;
-      $("btn-cam-close").onclick = stopCam;
-
-      $("btn-live").onclick = async () => {
-        try {
-          stopCam();
-          stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-          $("video").srcObject = stream;
-          $("cam").classList.add("open");
-        } catch { toast("Kamera nicht verfügbar"); }
-      };
-
-      $("btn-snap").onclick = () => {
-        if (!stream || !$("video").videoWidth) return;
-        const c = $("canvas");
-        c.width = $("video").videoWidth; c.height = $("video").videoHeight;
-        c.getContext("2d").drawImage($("video"), 0, 0, c.width, c.height);
-        c.toBlob(b => b && addFiles([b]), "image/jpeg", 0.85);
-      };
-
-      $("btn-dl").onclick = () => {
-        const ph = item().photos;
-        if (!ph.length) return toast("Keine Fotos");
-        ph.forEach((src, i) => {
-          const a = document.createElement("a");
-          a.href = src; a.download = `vinted_${state.idx + 1}_${i + 1}.jpg`;
-          document.body.appendChild(a); a.click(); a.remove();
-        });
-        toast("Gesichert");
-      };
-
-      $("drop").ondragover = (e) => { e.preventDefault(); $("drop").classList.add("drag"); };
-      $("drop").ondragleave = () => $("drop").classList.remove("drag");
-      $("drop").ondrop = (e) => { e.preventDefault(); $("drop").classList.remove("drag"); addFiles(e.dataTransfer.files); };
-
-      $("note").oninput = () => {
-        const it = item(); it.note = $("note").value; parseNote(it);
-        if (!it.price) it.price = estPrice(it);
-        it.text = buildText(it); save(); render();
-      };
-
-      ["title","price","brand","size","condition","category","color","style"].forEach(id => {
-        $(id).oninput = () => {
-          const it = item(); it[id] = $(id).value;
-          it.text = buildText(it); save(); render();
-        };
-      });
-
-      $("endpoint").onchange = () => { state.endpoint = $("endpoint").value.trim(); save(); toast("Endpoint gespeichert"); };
-      $("out").oninput = () => { item().text = $("out").value; save(); };
-      $("btn-regen").onclick = () => { item().text = buildText(item()); save(); render(); toast("Neu generiert"); };
-
-      $("btn-copy-title").onclick = async () => { await copy($("title").value || $("out").value.split("\n")[0]); toast("Titel kopiert"); };
-      $("btn-copy-desc").onclick = async () => { await copy($("out").value.split("\n").slice(2).join("\n").trim()); toast("Text kopiert"); };
-
-      $("btn-mark").onclick = () => { item().done = !item().done; save(); render(); };
-      $("opt-open").onchange = () => { state.open = $("opt-open").checked; save(); };
-
-      $("btn-send").onclick = async () => {
-        const it = item();
-        await copy($("out").value);
-        it.done = true; save(); render();
-        if ($("opt-open").checked) window.open("https://www.vinted.de/items/new", "_blank", "noopener,noreferrer");
-        toast("Kopiert & abgehakt");
-      };
-
-      $("btn-next").onclick = () => {
-        const free = state.items.findIndex((x, i) => i !== state.idx && !x.photos.length && !x.title && !x.note);
-        state.idx = free !== -1 ? free : (state.idx + 1) % MAX;
-        save(); render();
-      };
-
-      $("btn-clear").onclick = () => {
-        state.items = Array.from({ length: MAX }, (_, i) => empty(i, state.activeAccount));
-        state.idx = 0; save(); render(); toast("Stapel geleert");
-      };
-
-      window.addEventListener("beforeunload", stopCam);
-      render();
-    })();
+    const STORAGE_KEY='vinted_gen_state_v2';
+    const HYPE_POOL=['#abercrombie','#abercrombieandfitch','#hollister','#ralphlauren','#carhartt','#y2k','#vintage','#retro','#streetwear','#cozy','#earthytone','#herbstwinter','#oldmoney','#cleanlook','#archive','#gorpcore','#boxyfit','#oversized','#aesthetic','#thrift','#vintedfinds'];
+    let state={account:'Jonah',activeSlot:0,geminiKey:'',accountStyles:{Jonah:'Ich raeume aktuell meinen Kleiderschrank aus.',Mats:'Frisch aussortiert aus meinem Kleiderschrank.'},slots:Array.from({length:9},()=>({img:'',fileName:'',title:'',category:'',brand:'',color:'',size:'',condition:'Sehr gut',price:'',vibe:'Cozy & Vintage',notes:'',hashtags:'',done:false}))};
+    function loadState(){try{const r=localStorage.getItem(STORAGE_KEY);if(r){const p=JSON.parse(r);state={...state,...p};}}catch(e){}}
+    function persist(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}catch(e){}}
+    function showToast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
+    function setAccount(a){state.account=a;document.getElementById('accJonah').classList.toggle('active',a==='Jonah');document.getElementById('accMats').classList.toggle('active',a==='Mats');document.getElementById('activeAccountLabel').textContent=a;document.getElementById('modalAccName').textContent=a;persist();renderOutput();}
+    function renderQueue(){const b=document.getElementById('queueBar');b.innerHTML='';state.slots.forEach((s,i)=>{const e=document.createElement('div');e.className='slot'+(i===state.activeSlot?' active':'')+(s.done?' done':'');e.onclick=()=>selectSlot(i);e.innerHTML=s.img?`<img src="${s.img}">`:(i+1);b.appendChild(e);});}
+    function selectSlot(i){state.activeSlot=i;loadSlotToForm();renderQueue();renderOutput();persist();}
+    function loadSlotToForm(){const s=state.slots[state.activeSlot];['Title','Category','Brand','Color','Size','Condition','Price','Vibe','Notes'].forEach(k=>{document.getElementById('f'+k).value=s[k.toLowerCase()]||(k==='Condition'?'Sehr gut':k==='Vibe'?'Cozy & Vintage':'');});const m=document.getElementById('imageMeta');if(s.img){m.style.display='flex';document.getElementById('previewImg').src=s.img;document.getElementById('fileNameLabel').textContent=s.fileName||'Screenshot';}else m.style.display='none';}
+    function saveAndRender(){const s=state.slots[state.activeSlot];['Title','Category','Brand','Color','Size','Condition','Price','Vibe','Notes'].forEach(k=>{s[k.toLowerCase()]=document.getElementById('f'+k).value.trim();});if(!s.hashtags)s.hashtags=buildHashtags(s);persist();renderOutput();}
+    function slugTag(str){return '#'+String(str||'').toLowerCase().replace(/[^a-z0-9]/g,'');}
+    function buildHashtags(s){const set=new Set();if(s.brand)set.add(slugTag(s.brand));if(s.category)set.add(slugTag(s.category.split('/')[0]));const sh=[...HYPE_POOL].sort(()=>Math.random()-0.5);for(const h of sh){if(set.size>=15)break;set.add(h);}return Array.from(set).join(' ');}
+    function regenerateHashtags(){const s=state.slots[state.activeSlot];s.hashtags=buildHashtags(s);persist();renderOutput();showToast('Hashtags neu gemischt!');}
+    function getListingText(){const s=state.slots[state.activeSlot];const def=s.notes?`\n\nZustandshinweis: ${s.notes}`:'';return `${s.title||'Stylisches Vintage-Teil'}${s.brand?' von '+s.brand:''} - ${s.vibe}\n\nMega schoenes Teil in ${s.color||'zeitloser Farbkombi'}. ${state.accountStyles[state.account]||''}${def}\n\nDetails:\n- Kategorie: ${s.category||'-'}\n- Marke: ${s.brand||'siehe Anzeige'}\n- Farbe: ${s.color||'-'}\n- Groesse: ${s.size||'-'}\n- Zustand: ${s.condition}\n\nPaketrabatte: ab 2 Teilen 5%, ab 3 Teilen 10%, ab 5 Teilen 20%.\nPrivatverkauf, keine Garantie oder Ruecknahme.\n\n${s.hashtags||buildHashtags(s)}`;}
+    function renderOutput(){document.getElementById('outputBox').textContent=getListingText();}
+    function handleFile(file){if(!file||!file.type.startsWith('image/'))return;const r=new FileReader();r.onload=e=>{const s=state.slots[state.activeSlot];s.img=e.target.result;s.fileName=file.name||'Screenshot.png';s.done=false;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=40;c.height=40;ctx.drawImage(img,0,0,40,40);const d=ctx.getImageData(10,10,20,20).data;let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++;}R=Math.round(R/n);G=Math.round(G/n);B=Math.round(B/n);const col=R>G&&G>B?'Braun':R>200&&G>200&&B>200?'Weiss/Creme':R<50&&G<50&&B<50?'Schwarz':'Mehrfarbig';document.getElementById('colorDot').style.background=`rgb(${R},${G},${B})`;document.getElementById('detectedColorText').textContent='Farbe: '+col;if(!s.color)s.color=col;renderQueue();loadSlotToForm();saveAndRender();if(state.geminiKey)analyzeWithAI();};img.src=s.img;};r.readAsDataURL(file);}
+    const dz=document.getElementById('dropzone');dz.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('dragover');});dz.addEventListener('dragleave',()=>dz.classList.remove('dragover'));dz.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('dragover');if(e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);});
+    window.addEventListener('paste',e=>{for(const it of (e.clipboardData?.items||[]))if(it.type.startsWith('image/')){handleFile(it.getAsFile());showToast('Screenshot eingefuegt!');break;}});
+    async function analyzeWithAI(){const s=state.slots[state.activeSlot];if(!s.img)return showToast('Erst Bild einfuegen!');if(!state.geminiKey){openModal('settingsModal');return showToast('API-Key eintragen.');}const badge=document.getElementById('aiStatusBadge');badge.textContent='KI laeuft...';try{const b64=s.img.split(',')[1],mime=s.img.split(';')[0].split(':')[1]||'image/jpeg';const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${encodeURIComponent(state.geminiKey)}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:'Antworte NUR als JSON ohne Markdown mit title,category,brand,color,size,condition,price,vibe.'},{inline_data:{mime_type:mime,data:b64}}]}]})});const d=await res.json();const txt=(d.candidates?.[0]?.content?.parts?.[0]?.text||'').replace(/```json|```/g,'').trim();const p=JSON.parse(txt);Object.keys(p).forEach(k=>{if(p[k]&&s.hasOwnProperty(k))s[k]=String(p[k]);});s.hashtags=buildHashtags(s);loadSlotToForm();saveAndRender();badge.textContent='KI fertig';showToast('Erkannt!');}catch(e){badge.textContent='Fehler';}}
+    let rec=null,listening=false;
+    function toggleVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return showToast('Kein SpeechRecognition.');if(listening&&rec){rec.stop();return;}rec=new SR();rec.lang='de-DE';rec.onstart=()=>{listening=true;document.getElementById('voiceBtn').classList.add('listening');document.getElementById('voiceStatus').textContent='Hoere zu...';};rec.onresult=e=>{const sp=e.results[0][0].transcript;document.getElementById('voiceStatus').textContent='Verstanden: '+sp;applySpokenText(sp);};rec.onend=()=>{listening=false;document.getElementById('voiceBtn').classList.remove('listening');};rec.start();}
+    function applySpokenText(t){const l=t.toLowerCase();const sm=l.match(/groe?sse\s+([a-z0-9\/\-]+)/i)||l.match(/\b(xxs|xs|s|m|l|xl|xxl)\b/i);if(sm)document.getElementById('fSize').value=sm[1].toUpperCase();const pm=l.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:euro|eur)/i);if(pm)document.getElementById('fPrice').value=pm[1].replace(',','.');const n=document.getElementById('fNotes');n.value=n.value?n.value+' | '+t:t;saveAndRender();showToast('Sprache uebernommen!');}
+    function copyText(m){const s=state.slots[state.activeSlot];let txt=getListingText();if(m==='title')txt=`${s.title||'Vintage'} - ${s.vibe}`;if(m==='price')txt=s.price||'';navigator.clipboard.writeText(txt).then(()=>showToast('Kopiert!'));}
+    function finishAndOpenVinted(){copyText('all');state.slots[state.activeSlot].done=true;renderQueue();persist();window.open('https://www.vinted.de/items/new','_blank','noopener');}
+    function clearCurrentSlot(){state.slots[state.activeSlot]={img:'',fileName:'',title:'',category:'',brand:'',color:'',size:'',condition:'Sehr gut',price:'',vibe:'Cozy & Vintage',notes:'',hashtags:'',done:false};loadSlotToForm();renderQueue();renderOutput();persist();}
+    function openModal(id){document.getElementById('geminiKeyInput').value=state.geminiKey||'';document.getElementById('styleExampleInput').value=state.accountStyles[state.account]||'';document.getElementById('modalAccName').textContent=state.account;document.getElementById(id).classList.add('open');}
+    function closeModal(id){document.getElementById(id).classList.remove('open');}
+    function saveSettings(){state.geminiKey=document.getElementById('geminiKeyInput').value.trim();state.accountStyles[state.account]=document.getElementById('styleExampleInput').value.trim();persist();closeModal('settingsModal');renderOutput();showToast('Gespeichert!');}
+    loadState();setAccount(state.account);renderQueue();loadSlotToForm();renderOutput();
   </script>
 </body>
 </html>
