@@ -16,7 +16,7 @@
       background:radial-gradient(circle at top right,rgba(9,177,186,0.14),transparent 38%),var(--bg);
       color:var(--text); min-height:100vh; padding:18px 16px 48px; -webkit-font-smoothing:antialiased;
     }
-    .wrap { max-width:1200px; margin:0 auto; }
+    .wrap { max-width:1220px; margin:0 auto; }
     .top {
       position:sticky; top:12px; z-index:20;
       display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
@@ -70,13 +70,14 @@
     input:focus,select:focus,textarea:focus { border-color:var(--teal); }
     textarea { min-height:76px; resize:vertical; }
 
-    .out { white-space:pre-wrap; background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:14px; font-size:0.9rem; line-height:1.52; min-height:330px; max-height:540px; overflow-y:auto; }
+    .out { white-space:pre-wrap; background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:14px; font-size:0.88rem; line-height:1.54; min-height:420px; max-height:640px; overflow-y:auto; }
     .out-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
 
     .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.68); backdrop-filter:blur(6px); display:none; place-items:center; padding:16px; z-index:60; }
     .modal-bg.open { display:grid; }
-    .modal { width:100%; max-width:540px; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,0.45); }
+    .modal { width:100%; max-width:560px; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,0.45); max-height:90vh; overflow-y:auto; }
     .modal h3 { font-size:1rem; margin-bottom:14px; }
+    .archive-box { background:var(--bg); border:1px solid var(--border); border-radius:11px; padding:10px 12px; font-size:0.78rem; color:var(--muted); max-height:140px; overflow-y:auto; white-space:pre-wrap; margin-bottom:12px; }
 
     .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(14px); background:var(--emerald); color:#042117; font-weight:700; padding:10px 18px; border-radius:999px; font-size:0.86rem; opacity:0; pointer-events:none; transition:0.2s; z-index:90; }
     .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
@@ -102,7 +103,7 @@
           <div class="card-head"><span>Stapel</span><span id="slotHint" style="color:var(--muted);font-weight:500;">1 / 9</span></div>
           <div class="slots" id="slots"></div>
           <div class="drop" id="drop" onclick="fileInput.click()">
-            <div style="font-weight:600;">Bild einfuegen (Strg+V) oder ablegen</div>
+            <div style="font-weight:600;">Bild einf&uuml;gen (Strg+V) oder ablegen</div>
             <div class="row" onclick="event.stopPropagation()">
               <button class="btn primary" onclick="fileInput.click()">Bild w&auml;hlen</button>
               <button class="btn" onclick="camInput.click()">Kamera</button>
@@ -130,7 +131,7 @@
                 <line x1="12" y1="19" x2="12" y2="22"></line>
               </svg>
             </button>
-            <div class="status" id="voiceStatus" style="margin:0;flex:1;">Gr&ouml;&szlig;e, Preis oder M&auml;ngel einsprechen</div>
+            <div class="status" id="voiceStatus" style="margin:0;flex:1;">Gr&ouml;&szlig;e, Preis, Ma&szlig;e oder M&auml;ngel einsprechen</div>
           </div>
           <div class="fields">
             <div><label>Titel</label><input id="fTitle" oninput="sync()" /></div>
@@ -148,14 +149,23 @@
               </select>
             </div>
             <div><label>Preis (&euro;)</label><input id="fPrice" oninput="sync()" /></div>
-            <div class="full"><label>Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
+            <div><label>Kategorie</label><input id="fCat" oninput="sync()" placeholder="z. B. Zip-Hoodie / Beanie" /></div>
+            <div><label>Stil / Vibe</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Streetwear / Cozy" /></div>
+            <div class="full"><label>Ma&szlig;e (optional)</label><input id="fMeasures" oninput="sync()" placeholder="z. B. L&auml;nge ca. 60 cm, Brust ca. 48 cm" /></div>
+            <div class="full"><label>Hook / Besonderheiten &amp; Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
           </div>
         </div>
       </div>
 
       <div>
         <div class="card">
-          <div class="card-head"><span>Listing</span><button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="buildText(true)">Neu mixen</button></div>
+          <div class="card-head">
+            <span>Listing</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="buildText(true)">Tags neu</button>
+              <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="polishWithAI()">KI-Text</button>
+            </div>
+          </div>
           <div class="out" id="out"></div>
           <div class="out-actions">
             <button class="btn primary" onclick="copyAll()">Kopieren</button>
@@ -181,18 +191,25 @@
 
   <div class="modal-bg" id="trainModal" onclick="if(event.target===this) closeModal('trainModal')">
     <div class="modal">
-      <h3>Vorlagen &amp; Training (<span id="trainAcc">Jonah</span>)</h3>
+      <h3>Trainieren (<span id="trainAcc">Jonah</span>)</h3>
       <div style="margin-bottom:12px;">
-        <label>Titel-Vorlage</label>
-        <input id="titleTplInput" placeholder="z. B. {Marke} {Titel} · {Größe} · {Zustand}" />
+        <label>Titel-Vorlage (neu hinzufügen)</label>
+        <input id="trainTitleInput" placeholder="z. B. {Marke} {Titel} · {Größe}" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Beispielliste / Beschreibung (wird nach Speichern geleert)</label>
+        <textarea id="trainExampleInput" style="min-height:140px;" placeholder="F&uuml;g hier eine neue Beispiel-Beschreibung ein..."></textarea>
       </div>
       <div style="margin-bottom:14px;">
-        <label>Beispielliste / Beschreibungen</label>
-        <textarea id="examplesInput" style="min-height:190px;" placeholder="Füge hier deine Lieblings-Beschreibungen als Vorlage und für die KI ein..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="margin:0;">Gespeichertes Training (<span id="trainCount">0</span> Eintr&auml;ge)</label>
+          <button class="btn ghost" style="padding:2px 8px;font-size:0.75rem;" onclick="clearTrainingBank()">Archiv leeren</button>
+        </div>
+        <div class="archive-box" id="trainArchive">Noch keine eigenen Trainings-Eintr&auml;ge gespeichert.</div>
       </div>
       <div class="row" style="justify-content:flex-end;margin-top:0;">
         <button class="btn" onclick="closeModal('trainModal')">Abbrechen</button>
-        <button class="btn primary" onclick="saveTraining()">Speichern</button>
+        <button class="btn primary" onclick="saveTraining()">Speichern &amp; Leeren</button>
       </div>
     </div>
   </div>
@@ -200,18 +217,44 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY = 'vinted_fin_ios_v1';
-    const TAGS = ['#vintage','#retro','#streetwear','#y2k','#cozy','#abercrombie','#ralphlauren','#carhartt','#hollister','#oldmoney','#thrift','#vintedfinds'];
+    const KEY = 'vinted_fin_ios_v2';
+    const BASE_EXAMPLES = [
+`☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.
+📌 Details & Maße:
+- Kategorie: Damen Zip-Hoodie / Kuschel-Jacke mit dicker Teddyfell-Kapuze & Innenfutter
+- Farbe: Off-White / Naturweiß / Creme mit warmem Braun innen
+- Marke: Motion
+- Stil: Y2K / Vintage / Sherpa Fleece / Hollister-Vibe / 2000s / Archive / Cozy Core / Streetwear`,
+`🤎✨ Verkaufe diese super coole, warme Mütze in einem richtig schönen Braunton mit stylischem cremefarbenem Muster drauf. Die Farbkombi (Braun/Creme) passt einfach zu absolut jedem Herbst-/Winter-Outfit und gibt sofort den perfekten Y2K-, Streetwear- oder Cozy-Vibe!
+📌 Details:
+- Kategorie: Mütze / Beanie / Wintermütze
+- Farbe: Braun mit cremefarbenem Muster
+- Größe: One Size / Einheitsgröße
+- Zustand: Sehr gut / top erhalten`
+    ];
+    const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift'];
+
     let state = {
       acc:'Jonah', slot:0, apiKey:'',
       titleTpl:{ Jonah:'{Marke} {Titel} · {Größe}', Mats:'{Marke} {Titel} · {Größe}' },
-      training:{ Jonah:'', Mats:'' },
-      items:Array.from({length:9},()=>({img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',price:'',notes:'',tags:'',done:false}))
+      trainingBank:{ Jonah:[], Mats:[] },
+      items:Array.from({length:9},()=>({
+        img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
+        price:'',cat:'',style:'',measures:'',notes:'',aiText:'',tags:'',done:false
+      }))
     };
+
     try {
       const s = JSON.parse(localStorage.getItem(KEY)||'null');
-      if (s) state = { ...state, ...s, styles:{...state.styles,...(s.styles||{})}, training:{...state.training,...(s.training||{})} };
+      if (s) {
+        state = {
+          ...state, ...s,
+          titleTpl:{...state.titleTpl,...(s.titleTpl||{})},
+          trainingBank:{...state.trainingBank,...(s.trainingBank||{})}
+        };
+      }
     } catch {}
+
     const save = () => { try { localStorage.setItem(KEY,JSON.stringify(state)); } catch {} };
     const toast = (m) => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); };
 
@@ -221,6 +264,7 @@
       bMats.classList.toggle('active',a==='Mats');
       save(); renderOut();
     }
+
     function renderSlots(){
       slotHint.textContent = `${state.slot+1} / 9`;
       slots.innerHTML='';
@@ -232,64 +276,93 @@
         slots.appendChild(d);
       });
     }
+
     function loadForm(){
       const it=state.items[state.slot];
       fTitle.value=it.title||''; fBrand.value=it.brand||''; fColor.value=it.color||'';
-      fSize.value=it.size||''; fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||''; fNotes.value=it.notes||'';
+      fSize.value=it.size||''; fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||'';
+      fCat.value=it.cat||''; fStyle.value=it.style||''; fMeasures.value=it.measures||''; fNotes.value=it.notes||'';
       preview.classList.toggle('show',!!it.img);
       if(it.img){thumb.src=it.img;fileName.textContent=it.name||'Bild';}
       aiStatus.className='status'; aiStatus.textContent=it.img?'Bereit':'Kein Bild';
     }
+
     function sync(){
       const it=state.items[state.slot];
       it.title=fTitle.value.trim(); it.brand=fBrand.value.trim(); it.color=fColor.value.trim();
-      it.size=fSize.value.trim(); it.cond=fCond.value; it.price=fPrice.value.trim(); it.notes=fNotes.value.trim();
+      it.size=fSize.value.trim(); it.cond=fCond.value; it.price=fPrice.value.trim();
+      it.cat=fCat.value.trim(); it.style=fStyle.value.trim(); it.measures=fMeasures.value.trim(); it.notes=fNotes.value.trim();
+      it.aiText='';
       save(); renderOut();
     }
+
     function makeTags(it, shuffle=false){
-      const extra=[it.brand,it.color].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>1);
+      const extra=[it.brand,it.color,it.cat].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>1);
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
-      return [...new Set([...extra,...pool])].slice(0,12).join(' ');
+      return [...new Set([...extra,...pool])].slice(0,18).join(' ');
     }
+
     function formatTitle(it){
-      const tpl = (state.titleTpl && state.titleTpl[state.acc]) || '{Marke} {Titel} · {Größe}';
-      const filled = tpl
+      const tpl = state.titleTpl[state.acc] || '{Marke} {Titel} · {Größe}';
+      return tpl
         .replace(/\{Marke\}/gi, it.brand || '')
-        .replace(/\{Titel\}/gi, it.title || 'Vintage Teil')
+        .replace(/\{Titel\}/gi, it.title || 'Vintage Piece')
         .replace(/\{Größe\}|\{Groesse\}/gi, it.size || '')
         .replace(/\{Farbe\}/gi, it.color || '')
         .replace(/\{Zustand\}/gi, it.cond || '')
         .replace(/\s*·\s*(?=\s*·|$)/g, '')
         .replace(/^\s*·\s*|\s*·\s*$/g, '')
         .replace(/\s{2,}/g, ' ')
-        .trim();
-      return filled || 'Vintage Teil';
+        .trim() || 'Vintage Piece';
     }
+
     function buildText(reshuffle=false){
       const it=state.items[state.slot];
       if(reshuffle||!it.tags) it.tags=makeTags(it,reshuffle);
+      if(it.aiText && !reshuffle){ out.textContent=it.aiText; return it.aiText; }
+
       const head = formatTitle(it);
       const priceLine = it.price ? ` · ${it.price.replace(/\s*€?$/,'')} €` : '';
-      const lines = [
+      const intro = it.notes
+        ? `✨ ${it.notes} Ich sortiere gerade aus und gebe das Piece daher ab 🛍️.`
+        : `✨ Super cleanes Piece in ${it.color||'zeitlosem Farbton'} – sitzt mega und passt perfekt in aktuelle Rotationen. Ich sortiere gerade aus und gebe es daher ab 🛍️.`;
+
+      const details = [
+        it.cat ? `- Kategorie: ${it.cat}` : null,
+        `- Farbe: ${it.color || 'siehe Fotos'}`,
+        it.size ? `- Größe: ${it.size}` : null,
+        `- Zustand: ${it.cond}`,
+        it.brand ? `- Marke: ${it.brand}` : null,
+        it.measures ? `- Maße: ${it.measures}` : null,
+        `- Stil: ${it.style || 'Y2K / Vintage / Streetwear / Cozy Core'}`
+      ].filter(Boolean).join('\n');
+
+      const txt = [
         `${head}${priceLine}`,
         '',
-        it.notes ? `▸ Hinweis: ${it.notes}` : '▸ Top Zustand, sauber & sofort versandbereit',
+        intro,
         '',
-        'Details',
-        `• Marke: ${it.brand || 'siehe Foto'}`,
-        `• Farbe: ${it.color || 'siehe Foto'}`,
-        `• Größe: ${it.size || 'siehe Foto'}`,
-        `• Zustand: ${it.cond}`,
+        '📌 Details:',
+        details,
         '',
-        'Paketrabatte aktiv · Privatverkauf ohne Garantie oder Rücknahme.',
+        '📲 FOLLOW-SPECIAL:',
+        'Folge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) – einfach kurz Bescheid geben, dass du Follower bist! 🔥✨',
+        '',
+        '🎁 Paketrabatte für alle:',
+        '- Ab 2 Teilen: 5 % Rabatt',
+        '- Ab 3 Teilen: 10 % Rabatt',
+        '- Ab 5 Teilen: 20 % Rabatt',
+        '',
+        '💬 Bei Fragen melde dich einfach! Privatverkauf, daher keine Garantie oder Rücknahme.',
         '',
         it.tags
-      ];
-      const txt = lines.join('\n');
-      out.textContent = txt;
-      if(reshuffle){save();toast('Hashtags neu');}
+      ].join('\n');
+
+      out.textContent=txt;
+      if(reshuffle){save();toast('Tags neu gemischt');}
       return txt;
     }
+
     function renderOut(){ buildText(false); }
 
     function onFile(file){
@@ -297,66 +370,96 @@
       const r=new FileReader();
       r.onload=e=>{
         const it=state.items[state.slot];
-        it.img=e.target.result; it.name=file.name||'Screenshot.png'; it.done=false; it.tags='';
+        it.img=e.target.result; it.name=file.name||'Screenshot.png'; it.done=false; it.aiText=''; it.tags='';
         save(); renderSlots(); loadForm(); renderOut();
         if(state.apiKey) runAI(false);
       };
       r.readAsDataURL(file);
     }
+
     drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
     drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
     drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])onFile(e.dataTransfer.files[0]);});
     window.addEventListener('paste',e=>{
       for(const item of(e.clipboardData?.items||[]))
-        if(item.type.startsWith('image/')){onFile(item.getAsFile());toast('Bild eingef\u00fcgt');break;}
+        if(item.type.startsWith('image/')){onFile(item.getAsFile());toast('Bild eingefügt');break;}
     });
 
-    async function runAI(openIfMissing=true){
-      const it=state.items[state.slot];
-      if(!it.img) return toast('Erst ein Bild einf\u00fcgen');
-      if(!state.apiKey){ if(openIfMissing) openModal('keyModal'); return toast('API-Key hinterlegen'); }
-      aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI erkennt\u2026';
-      const [meta,b64]=it.img.split(',');
-      const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-      const train=state.training[state.acc]||'';
-      const prompt=`Analysiere dieses Kleidungsst\u00fcck f\u00fcr Vinted (Deutsch, mit Umlauten).\n${train?`Stil-Beispiele/Regeln:\n${train}\n`:''}Antworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","notes":""}`;
+    function getTrainingContext(){
+      const bank = (state.trainingBank[state.acc]||[]).map(x => x.example).filter(Boolean);
+      return [...BASE_EXAMPLES, ...bank].slice(-5).join('\n---\n');
+    }
+
+    async function callGemini(parts){
       const models=['gemini-3.8-flash','gemini-2.5-flash'];
+      let lastErr='Unbekannt';
       for(const model of models){
         try{
           const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`,{
             method:'POST', headers:{'Content-Type':'application/json'},
-            body:JSON.stringify({contents:[{parts:[{text:prompt},{inline_data:{mime_type:mime,data:b64}}]}]})
+            body:JSON.stringify({contents:[{parts}]})
           });
           const data=await res.json();
-          if(!res.ok){const msg=data?.error?.message||`HTTP ${res.status}`;if(model===models[models.length-1])throw new Error(msg);continue;}
-          const raw=(data.candidates?.[0]?.content?.parts?.[0]?.text||'').replace(/```json|```/g,'').trim();
-          const p=JSON.parse(raw);
-          if(p.title)it.title=p.title; if(p.brand)it.brand=p.brand; if(p.color)it.color=p.color;
-          if(p.size)it.size=p.size; if(p.cond)it.cond=p.cond;
-          if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
-          if(p.notes&&!it.notes)it.notes=p.notes;
-          it.tags=makeTags(it,true);
-          save(); loadForm(); renderOut();
-          aiStatus.textContent=`Fertig (${model})`; aiBtn.disabled=false; toast('Erkannt'); return;
-        }catch(err){ aiStatus.className='status err'; aiStatus.textContent=`Fehler: ${err.message||'Unbekannt'}`; }
+          if(!res.ok){ lastErr=data?.error?.message||`HTTP ${res.status}`; continue; }
+          return { text:(data.candidates?.[0]?.content?.parts?.[0]?.text||'').trim(), model };
+        }catch(e){ lastErr=e.message||'Netzwerkfehler'; }
+      }
+      throw new Error(lastErr);
+    }
+
+    async function runAI(openIfMissing=true){
+      const it=state.items[state.slot];
+      if(!it.img) return toast('Erst ein Bild einfügen');
+      if(!state.apiKey){ if(openIfMissing) openModal('keyModal'); return toast('API-Key hinterlegen'); }
+      aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI erkennt…';
+      const [meta,b64]=it.img.split(',');
+      const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
+      const tpl=state.titleTpl[state.acc]||'{Marke} {Titel} · {Größe}';
+      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nTitel-Vorlage: ${tpl}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      try{
+        const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
+        const p=JSON.parse(text.replace(/```json|```/g,'').trim());
+        if(p.title)it.title=p.title; if(p.brand)it.brand=p.brand; if(p.color)it.color=p.color;
+        if(p.size)it.size=p.size; if(p.cond)it.cond=p.cond;
+        if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
+        if(p.cat)it.cat=p.cat; if(p.style)it.style=p.style; if(p.measures)it.measures=p.measures;
+        if(p.notes&&!it.notes)it.notes=p.notes;
+        it.tags=makeTags(it,true); it.aiText='';
+        save(); loadForm(); renderOut();
+        aiStatus.textContent=`Fertig (${model})`; toast('Erkannt');
+      }catch(err){
+        aiStatus.className='status err'; aiStatus.textContent=`Fehler: ${err.message}`;
       }
       aiBtn.disabled=false;
+    }
+
+    async function polishWithAI(){
+      const it=state.items[state.slot];
+      if(!state.apiKey){ openModal('keyModal'); return toast('API-Key hinterlegen'); }
+      const base=buildText(false);
+      const prompt=`Formuliere diese Vinted-Beschreibung im exakt gleichen Stil wie die Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte 5/10/20 %, Privatverkauf, Hashtags) neu:\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
+      try{
+        const {text}=await callGemini([{text:prompt}]);
+        it.aiText=text.replace(/```[a-z]*|```/g,'').trim();
+        out.textContent=it.aiText;
+        save(); toast('Listing verfeinert');
+      }catch(err){ toast('Fehler: '+err.message); }
     }
 
     let rec=null, listening=false;
     function toggleVoice(){
       const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-      if(!SR) return toast('Sprache hier nicht verf\u00fcgbar');
+      if(!SR) return toast('Sprache hier nicht verfügbar');
       if(listening&&rec){rec.stop();return;}
       rec=new SR(); rec.lang='de-DE';
-      rec.onstart=()=>{listening=true;voiceBtn.classList.add('on');voiceStatus.textContent='H\u00f6rt zu\u2026';};
+      rec.onstart=()=>{listening=true;voiceBtn.classList.add('on');voiceStatus.textContent='Hört zu…';};
       rec.onresult=e=>{
         const sp=e.results[0][0].transcript; voiceStatus.textContent=sp;
-        const mSize=sp.match(/(?:gr\u00f6\u00dfe|groesse)\s+([a-z0-9\/-]+)/i)||sp.match(/\b(xxs|xs|s|m|l|xl|xxl)\b/i);
+        const mSize=sp.match(/(?:größe|groesse)\s+([a-z0-9\/-]+)/i)||sp.match(/\b(xxs|xs|s|m|l|xl|xxl)\b/i);
         if(mSize)fSize.value=mSize[1].toUpperCase();
-        const mPrice=sp.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:euro|\u20ac)/i);
+        const mPrice=sp.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:euro|€)/i);
         if(mPrice)fPrice.value=mPrice[1].replace(',','.');
-        fNotes.value=fNotes.value?`${fNotes.value} \u00b7 ${sp}`:sp;
+        fNotes.value=fNotes.value?`${fNotes.value} · ${sp}`:sp;
         sync();
       };
       rec.onend=()=>{listening=false;voiceBtn.classList.remove('on');};
@@ -364,25 +467,52 @@
     }
 
     function copyAll(){navigator.clipboard.writeText(buildText(false));toast('Kopiert');}
-    function copyPart(k){const it=state.items[state.slot];navigator.clipboard.writeText(k==='title'?(it.title||'Vintage Teil'):(it.price||''));toast('Kopiert');}
+    function copyPart(k){const it=state.items[state.slot];navigator.clipboard.writeText(k==='title'?formatTitle(it):(it.price||''));toast('Kopiert');}
     function doneAndOpen(){copyAll();state.items[state.slot].done=true;save();renderSlots();window.open('https://www.vinted.de/items/new','_blank','noopener');}
+
+    function renderTrainArchive(){
+      const bank = state.trainingBank[state.acc] || [];
+      trainCount.textContent = bank.length;
+      trainArchive.textContent = bank.length
+        ? bank.map((entry, idx) => `#${idx+1} [${entry.titleTpl||'Standard'}]\n${entry.example}`).join('\n\n')
+        : 'Noch keine eigenen Trainings-Einträge gespeichert.';
+    }
 
     function openModal(id){
       if(id==='keyModal'){ keyInput.value=state.apiKey||''; }
       if(id==='trainModal'){
         trainAcc.textContent=state.acc;
-        titleTplInput.value=(state.titleTpl && state.titleTpl[state.acc])||'{Marke} {Titel} · {Größe}';
-        examplesInput.value=state.training[state.acc]||'';
+        trainTitleInput.value='';
+        trainExampleInput.value='';
+        renderTrainArchive();
       }
       document.getElementById(id).classList.add('open');
     }
     function closeModal(id){document.getElementById(id).classList.remove('open');}
     function saveKey(){state.apiKey=keyInput.value.trim();save();closeModal('keyModal');toast('Key gespeichert');}
+
     function saveTraining(){
-      state.titleTpl = state.titleTpl || {};
-      state.titleTpl[state.acc]=titleTplInput.value.trim();
-      state.training[state.acc]=examplesInput.value.trim();
-      save(); closeModal('trainModal'); renderOut(); toast('Vorlage gespeichert');
+      const tpl = trainTitleInput.value.trim();
+      const ex = trainExampleInput.value.trim();
+      if(tpl) state.titleTpl[state.acc] = tpl;
+      if(ex){
+        state.trainingBank[state.acc] = state.trainingBank[state.acc] || [];
+        state.trainingBank[state.acc].push({ titleTpl: tpl || state.titleTpl[state.acc], example: ex });
+      }
+      save();
+      trainTitleInput.value='';
+      trainExampleInput.value='';
+      renderTrainArchive();
+      closeModal('trainModal');
+      renderOut();
+      toast('Gespeichert & geleert');
+    }
+
+    function clearTrainingBank(){
+      state.trainingBank[state.acc] = [];
+      save();
+      renderTrainArchive();
+      toast('Archiv geleert');
     }
 
     setAcc(state.acc); renderSlots(); loadForm(); renderOut();
