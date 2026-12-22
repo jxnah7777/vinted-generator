@@ -27,7 +27,7 @@
     .title { font-size:1.05rem; font-weight:700; letter-spacing:-0.01em; }
     .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
     .seg { display:inline-flex; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:3px; }
-    .seg button { border:none; background:transparent; color:var(--muted); padding:6px 14px; border-radius:9px; font-weight:600; font-size:0.86rem; cursor:pointer; }
+    .seg button { border:none; background:transparent; color:var(--muted); padding:6px 12px; border-radius:9px; font-weight:600; font-size:0.84rem; cursor:pointer; }
     .seg button.active { background:var(--teal); color:#041e20; }
     .btn {
       border:1px solid var(--border); background:var(--panel-2); color:var(--text);
@@ -92,6 +92,11 @@
           <button id="bJonah" class="active" onclick="setAcc('Jonah')">Jonah</button>
           <button id="bMats" onclick="setAcc('Mats')">Mats</button>
         </div>
+        <div class="seg" title="Zielgruppe">
+          <button id="gNeutral" class="active" onclick="setGender('Neutral')">Neutral</button>
+          <button id="gFrauen" onclick="setGender('Frauen')">Frauen</button>
+          <button id="gMaenner" onclick="setGender('Männer')">Männer</button>
+        </div>
         <button class="btn ghost" onclick="openModal('trainModal')">Trainieren</button>
         <button class="btn" onclick="openModal('keyModal')">Key</button>
       </div>
@@ -103,11 +108,11 @@
           <div class="card-head"><span>Stapel</span><span id="slotHint" style="color:var(--muted);font-weight:500;">1 / 9</span></div>
           <div class="slots" id="slots"></div>
           <div class="drop" id="drop" onclick="fileInput.click()">
-            <div style="font-weight:600;">Bild einf&uuml;gen (Strg+V) oder ablegen</div>
+            <div style="font-weight:600;">Bild einf&uuml;gen (Strg+V) oder ablegen – startet sofort</div>
             <div class="row" onclick="event.stopPropagation()">
               <button class="btn primary" onclick="fileInput.click()">Bild w&auml;hlen</button>
               <button class="btn" onclick="camInput.click()">Kamera</button>
-              <button class="btn green" id="aiBtn" onclick="runAI(true)">Best&auml;tigen &amp; KI</button>
+              <button class="btn green" id="aiBtn" onclick="runAI(false)">Best&auml;tigen</button>
             </div>
           </div>
           <input type="file" id="fileInput" accept="image/*" hidden onchange="onFile(this.files[0])" />
@@ -162,7 +167,7 @@
           <div class="card-head">
             <span>Listing</span>
             <div style="display:flex;gap:6px;">
-              <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="buildText(true)">Tags neu</button>
+              <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="buildText(true)">Neu variieren</button>
               <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="polishWithAI()">KI-Text</button>
             </div>
           </div>
@@ -181,7 +186,10 @@
   <div class="modal-bg" id="keyModal" onclick="if(event.target===this) closeModal('keyModal')">
     <div class="modal">
       <h3>Gemini API-Key</h3>
-      <div style="margin-bottom:14px;"><label>Key (lokal im Browser)</label><input type="password" id="keyInput" placeholder="AIza..." /></div>
+      <div style="margin-bottom:14px;">
+        <label>Key (bleibt lokal im Browser; bei Inkognito/neuem Gerät ggf. erneut nötig)</label>
+        <input type="password" id="keyInput" placeholder="AIza..." />
+      </div>
       <div class="row" style="justify-content:flex-end;margin-top:0;">
         <button class="btn" onclick="closeModal('keyModal')">Schlie&szlig;en</button>
         <button class="btn primary" onclick="saveKey()">Speichern</button>
@@ -217,30 +225,38 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY = 'vinted_fin_ios_v2';
+    const KEY = 'vinted_fin_ios_v3';
     const BASE_EXAMPLES = [
-`☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.
-📌 Details & Maße:
-- Kategorie: Damen Zip-Hoodie / Kuschel-Jacke mit dicker Teddyfell-Kapuze & Innenfutter
-- Farbe: Off-White / Naturweiß / Creme mit warmem Braun innen
-- Marke: Motion
-- Stil: Y2K / Vintage / Sherpa Fleece / Hollister-Vibe / 2000s / Archive / Cozy Core / Streetwear`,
-`🤎✨ Verkaufe diese super coole, warme Mütze in einem richtig schönen Braunton mit stylischem cremefarbenem Muster drauf. Die Farbkombi (Braun/Creme) passt einfach zu absolut jedem Herbst-/Winter-Outfit und gibt sofort den perfekten Y2K-, Streetwear- oder Cozy-Vibe!
-📌 Details:
-- Kategorie: Mütze / Beanie / Wintermütze
-- Farbe: Braun mit cremefarbenem Muster
-- Größe: One Size / Einheitsgröße
-- Zustand: Sehr gut / top erhalten`
+`☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.`,
+`🤎✨ Verkaufe diese super coole, warme Mütze in einem richtig schönen Braunton mit stylischem cremefarbenem Muster drauf. Die Farbkombi (Braun/Creme) passt einfach zu absolut jedem Herbst-/Winter-Outfit und gibt sofort den perfekten Y2K-, Streetwear- oder Cozy-Vibe!`
     ];
-    const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift'];
+    const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift','#cleanfit','#retro'];
+    const HOOKS = {
+      'Neutral': [
+        '✨ Unkompliziertes Piece mit starkem Charakter – lässt sich sofort kombinieren und macht im Alltag direkt was her.',
+        '⚡ Frisch aussortiert und bereit für die nächste Runde: sauberer Schnitt, angenehmes Material, null Stress.',
+        '🔥 Richtig guter Allrounder für Zwischendurch – sitzt entspannt und passt zu vielen Looks.'
+      ],
+      'Frauen': [
+        '☁️💫 Wer Lust auf ein richtig schönes Piece mit Layering-Potenzial hat: sitzt mega schmeichelhaft und bringt sofort Vibe ins Outfit.',
+        '🤍✨ Weicher Griff, toller Fall und genau die richtige Mischung aus cozy und clean – perfekt für eure Rotation.',
+        '🧸🔥 Ein Lieblingsstück zum Reinschlüpfen: sieht angezogen super aus und lässt sich vielseitig stylen.'
+      ],
+      'Männer': [
+        '🖤⚡ Stabiler Fit mit klarer Silhouette – genau das Teil, das im Alltag ohne großes Nachdenken sitzt.',
+        '🔥👟 Sauberer Daily-Piece mit Street- und Retro-DNA, hält ordentlich was aus und passt zu Denim wie Cargo.',
+        '🧊🛠️ Guter Schnitt, angenehmer Stoff und direkt einsatzbereit für Übergang oder Winter.'
+      ]
+    };
 
     let state = {
-      acc:'Jonah', slot:0, apiKey:'',
+      acc:'Jonah', gender:'Neutral', slot:0, apiKey:'',
       titleTpl:{ Jonah:'{Marke} {Titel} · {Größe}', Mats:'{Marke} {Titel} · {Größe}' },
       trainingBank:{ Jonah:[], Mats:[] },
+      recentHooks:{ Jonah:[], Mats:[] },
       items:Array.from({length:9},()=>({
         img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
-        price:'',cat:'',style:'',measures:'',notes:'',aiText:'',tags:'',done:false
+        price:'',cat:'',style:'',measures:'',notes:'',hookIdx:0,aiText:'',tags:'',done:false
       }))
     };
 
@@ -250,7 +266,8 @@
         state = {
           ...state, ...s,
           titleTpl:{...state.titleTpl,...(s.titleTpl||{})},
-          trainingBank:{...state.trainingBank,...(s.trainingBank||{})}
+          trainingBank:{...state.trainingBank,...(s.trainingBank||{})},
+          recentHooks:{...state.recentHooks,...(s.recentHooks||{})}
         };
       }
     } catch {}
@@ -263,6 +280,16 @@
       bJonah.classList.toggle('active',a==='Jonah');
       bMats.classList.toggle('active',a==='Mats');
       save(); renderOut();
+    }
+    function setGender(g){
+      state.gender=g;
+      gNeutral.classList.toggle('active',g==='Neutral');
+      gFrauen.classList.toggle('active',g==='Frauen');
+      gMaenner.classList.toggle('active',g==='Männer');
+      const it=state.items[state.slot];
+      it.aiText='';
+      save(); renderOut();
+      if(it.img && state.apiKey) runAI(false);
     }
 
     function renderSlots(){
@@ -296,10 +323,24 @@
       save(); renderOut();
     }
 
+    function pickHook(it, reshuffle=false){
+      const pool = HOOKS[state.gender] || HOOKS['Neutral'];
+      const hist = state.recentHooks[state.acc] || [];
+      if(reshuffle || !it.hookIdx){
+        const candidates = pool.map((_,i)=>i).filter(i => i !== it.hookIdx && !hist.includes(pool[i]));
+        const choice = (candidates.length ? candidates : pool.map((_,i)=>i))[Math.floor(Math.random()* (candidates.length || pool.length))];
+        it.hookIdx = choice;
+        hist.push(pool[choice]);
+        state.recentHooks[state.acc] = hist.slice(-6);
+      }
+      return pool[it.hookIdx % pool.length];
+    }
+
     function makeTags(it, shuffle=false){
+      const gTag = state.gender === 'Frauen' ? '#damenmode' : state.gender === 'Männer' ? '#herrenmode' : '#unisex';
       const extra=[it.brand,it.color,it.cat].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>1);
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
-      return [...new Set([...extra,...pool])].slice(0,18).join(' ');
+      return [...new Set([gTag,...extra,...pool])].slice(0,18).join(' ');
     }
 
     function formatTitle(it){
@@ -319,16 +360,17 @@
     function buildText(reshuffle=false){
       const it=state.items[state.slot];
       if(reshuffle||!it.tags) it.tags=makeTags(it,reshuffle);
-      if(it.aiText && !reshuffle){ out.textContent=it.aiText; return it.aiText; }
+      if(reshuffle) it.aiText='';
+      if(it.aiText){ out.textContent=it.aiText; return it.aiText; }
 
       const head = formatTitle(it);
       const priceLine = it.price ? ` · ${it.price.replace(/\s*€?$/,'')} €` : '';
-      const intro = it.notes
-        ? `✨ ${it.notes} Ich sortiere gerade aus und gebe das Piece daher ab 🛍️.`
-        : `✨ Super cleanes Piece in ${it.color||'zeitlosem Farbton'} – sitzt mega und passt perfekt in aktuelle Rotationen. Ich sortiere gerade aus und gebe es daher ab 🛍️.`;
+      const hook = pickHook(it, reshuffle);
+      const noteLine = it.notes ? `\n▸ Hinweis: ${it.notes}` : '';
 
       const details = [
         it.cat ? `- Kategorie: ${it.cat}` : null,
+        `- Zielgruppe: ${state.gender}`,
         `- Farbe: ${it.color || 'siehe Fotos'}`,
         it.size ? `- Größe: ${it.size}` : null,
         `- Zustand: ${it.cond}`,
@@ -340,7 +382,7 @@
       const txt = [
         `${head}${priceLine}`,
         '',
-        intro,
+        `${hook} Ich sortiere gerade aus und gebe das Piece daher ab 🛍️.${noteLine}`,
         '',
         '📌 Details:',
         details,
@@ -359,7 +401,7 @@
       ].join('\n');
 
       out.textContent=txt;
-      if(reshuffle){save();toast('Tags neu gemischt');}
+      if(reshuffle){save();toast('Neu variiert');}
       return txt;
     }
 
@@ -370,9 +412,13 @@
       const r=new FileReader();
       r.onload=e=>{
         const it=state.items[state.slot];
-        it.img=e.target.result; it.name=file.name||'Screenshot.png'; it.done=false; it.aiText=''; it.tags='';
+        const hadImage = !!it.img;
+        it.img=e.target.result;
+        it.name=hadImage ? `${it.name || 'Bild'} + ${file.name || 'Foto'}` : (file.name||'Screenshot.png');
+        it.done=false; it.aiText=''; it.tags='';
         save(); renderSlots(); loadForm(); renderOut();
         if(state.apiKey) runAI(false);
+        else aiStatus.textContent = 'Key fehlt (oben rechts einmal eintragen)';
       };
       r.readAsDataURL(file);
     }
@@ -407,15 +453,16 @@
       throw new Error(lastErr);
     }
 
-    async function runAI(openIfMissing=true){
+    async function runAI(openIfMissing=false){
       const it=state.items[state.slot];
       if(!it.img) return toast('Erst ein Bild einfügen');
-      if(!state.apiKey){ if(openIfMissing) openModal('keyModal'); return toast('API-Key hinterlegen'); }
-      aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI erkennt…';
+      if(!state.apiKey){ if(openIfMissing) openModal('keyModal'); return toast('Key oben rechts hinterlegen'); }
+      aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI aktualisiert…';
       const [meta,b64]=it.img.split(',');
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
       const tpl=state.titleTpl[state.acc]||'{Marke} {Titel} · {Größe}';
-      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nTitel-Vorlage: ${tpl}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      const avoided=(state.recentHooks[state.acc]||[]).join(' | ');
+      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${state.gender} (passe Ansprache, Emojis & Vibe deutlich darauf an).\nTitel-Vorlage: ${tpl}\nVermeide diese bisherigen Formulierungen/Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
@@ -426,7 +473,7 @@
         if(p.notes&&!it.notes)it.notes=p.notes;
         it.tags=makeTags(it,true); it.aiText='';
         save(); loadForm(); renderOut();
-        aiStatus.textContent=`Fertig (${model})`; toast('Erkannt');
+        aiStatus.textContent=`Aktualisiert (${model})`; toast('Aktualisiert');
       }catch(err){
         aiStatus.className='status err'; aiStatus.textContent=`Fehler: ${err.message}`;
       }
@@ -435,14 +482,17 @@
 
     async function polishWithAI(){
       const it=state.items[state.slot];
-      if(!state.apiKey){ openModal('keyModal'); return toast('API-Key hinterlegen'); }
+      if(!state.apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
       const base=buildText(false);
-      const prompt=`Formuliere diese Vinted-Beschreibung im exakt gleichen Stil wie die Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte 5/10/20 %, Privatverkauf, Hashtags) neu:\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
+      const avoided=(state.recentHooks[state.acc]||[]).join(' | ');
+      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch und nicht doppelt/zu ähnlich im Stil der Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte 5/10/20 %, Privatverkauf, Hashtags). Zielgruppe: ${state.gender}. Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=text.replace(/```[a-z]*|```/g,'').trim();
         out.textContent=it.aiText;
-        save(); toast('Listing verfeinert');
+        (state.recentHooks[state.acc]=state.recentHooks[state.acc]||[]).push(it.aiText.slice(0,120));
+        state.recentHooks[state.acc]=state.recentHooks[state.acc].slice(-6);
+        save(); toast('Frischer KI-Text');
       }catch(err){ toast('Fehler: '+err.message); }
     }
 
@@ -515,7 +565,7 @@
       toast('Archiv geleert');
     }
 
-    setAcc(state.acc); renderSlots(); loadForm(); renderOut();
+    setAcc(state.acc); setGender(state.gender); renderSlots(); loadForm(); renderOut();
   </script>
 </body>
 </html>
