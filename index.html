@@ -92,10 +92,10 @@
           <button id="bJonah" class="active" onclick="setAcc('Jonah')">Jonah</button>
           <button id="bMats" onclick="setAcc('Mats')">Mats</button>
         </div>
-        <div class="seg" title="Zielgruppe (nur für Emojis & Vibe)">
-          <button id="gNeutral" class="active" onclick="setGender('Neutral')">Neutral</button>
-          <button id="gFrauen" onclick="setGender('Frauen')">Frauen</button>
-          <button id="gMaenner" onclick="setGender('Männer')">Männer</button>
+        <div class="seg" title="Auto-erkannt, jederzeit manuell änderbar">
+          <button id="gNeutral" class="active" onclick="setGender('Neutral',true)">Neutral</button>
+          <button id="gFrauen" onclick="setGender('Frauen',true)">Frauen</button>
+          <button id="gMaenner" onclick="setGender('Männer',true)">Männer</button>
         </div>
         <button class="btn ghost" onclick="openModal('trainModal')">Trainieren</button>
         <button class="btn" onclick="openModal('keyModal')">Key</button>
@@ -166,7 +166,7 @@
       <div>
         <div class="card">
           <div class="card-head">
-            <span>Listing</span>
+            <span>Listing (<span id="outAcc">Jonah</span>)</span>
             <div style="display:flex;gap:6px;">
               <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="buildText(true)">Neu variieren</button>
               <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="polishWithAI()">KI-Text</button>
@@ -226,8 +226,13 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY = 'vinted_fin_ios_v5';
     const KEY_STORAGE = 'vinted_gemini_api_key_v1';
+    const ACC_KEYS = {
+      Jonah: 'vinted_acc_jonah_v1',
+      Mats:  'vinted_acc_mats_v1'
+    };
+    const ACTIVE_ACC_KEY = 'vinted_active_acc_v1';
+
     const BASE_EXAMPLES = [
 `☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.`,
 `🪽✨ Absoluter Y2K-Hingucker im angesagten Archive-Vibe! Auf der Rückseite sorgen auffällige Details für den perfekten Statement-Look – lässt sich mega zu Baby Tees, Zip Hoodies oder Chunky Boots kombinieren 💕🔥.`
@@ -238,9 +243,9 @@
         emoji: '⚡💿',
         tag: '#unisex',
         hooks: [
-          '⚡💿 Echter Archive-Fund mit sofortigem Wiedererkennungswert – lässt sich super easy kombinieren und bringt direkt Leben in den Fit ✨🔥.',
-          '🛸✨ Wer auf seltene Cuts und ehrlichen Vintage-Vibe steht, bleibt hier hängen: sauberer Drop mit ordentlich Charakter 🎯🖤.',
-          '🧊🔥 Frisch aussortiert aus meiner Rotation – sitzt entspannt, sieht hochwertig aus und passt zu fast allem 👟💫.'
+          '⚡💿 Echter Archive-Fund mit sofortigem Wiedererkennungswert – sitzt sauber und bringt direkt Leben in den Fit ✨🔥.',
+          '🛸✨ Wer auf seltene Cuts und ehrlichen Vintage-Vibe steht, bleibt hier hängen: starker Drop mit ordentlich Charakter 🎯🖤.',
+          '🧊🔥 Frisch aus der Rotation – entspannter Schnitt, angenehmer Stoff und mega easy zu kombinieren 👟💫.'
         ]
       },
       'Frauen': {
@@ -268,11 +273,15 @@
       price:'',cat:'',style:'',measures:'',notes:'',hookIdx:0,aiText:'',tags:'',done:false
     }));
 
+    function makeEmptyAccount(){
+      return { slot:0, gender:'Neutral', genderManual:false, titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems() };
+    }
+
     function loadPersistedKey() {
       try {
         const direct = localStorage.getItem(KEY_STORAGE);
         if (direct && direct.trim()) return direct.trim();
-        for (const k of ['vinted_fin_ios_v4','vinted_fin_ios_v3','vinted_fin_ios_v2','vinted_fin_ios_v1']) {
+        for (const k of ['vinted_fin_ios_v5','vinted_fin_ios_v4','vinted_fin_ios_v3','vinted_fin_ios_v2','vinted_fin_ios_v1']) {
           const raw = localStorage.getItem(k);
           if (!raw) continue;
           const parsed = JSON.parse(raw);
@@ -293,50 +302,54 @@
       } catch {}
     }
 
-    let state = {
-      acc:'Jonah', apiKey:'',
-      accounts:{
-        Jonah:{ slot:0, gender:'Neutral', titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems() },
-        Mats:{ slot:0, gender:'Neutral', titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems() }
-      }
-    };
-
-    try {
-      const s = JSON.parse(localStorage.getItem(KEY)||'null');
-      if (s) {
-        if (s.accounts && (s.accounts.Jonah || s.accounts.Mats)) {
-          state.acc = s.acc === 'Mats' ? 'Mats' : 'Jonah';
-          for (const a of ['Jonah','Mats']) {
-            const src = (s.accounts && s.accounts[a]) || {};
-            state.accounts[a] = {
-              slot: typeof src.slot === 'number' ? src.slot : 0,
-              gender: src.gender || 'Neutral',
-              titleTpl: src.titleTpl || '{Marke} {Titel}',
-              trainingBank: Array.isArray(src.trainingBank) ? src.trainingBank : [],
-              recentHooks: Array.isArray(src.recentHooks) ? src.recentHooks : [],
-              items: Array.isArray(src.items) && src.items.length === 9 ? src.items : makeEmptyItems()
-            };
-          }
-        } else {
-          state.acc = s.acc === 'Mats' ? 'Mats' : 'Jonah';
-          state.accounts.Jonah.slot = typeof s.slot === 'number' ? s.slot : 0;
-          state.accounts.Jonah.gender = s.gender || 'Neutral';
-          state.accounts.Jonah.titleTpl = (s.titleTpl && s.titleTpl.Jonah) || '{Marke} {Titel}';
-          state.accounts.Jonah.trainingBank = (s.trainingBank && s.trainingBank.Jonah) || [];
-          state.accounts.Jonah.recentHooks = (s.recentHooks && s.recentHooks.Jonah) || [];
-          state.accounts.Jonah.items = Array.isArray(s.items) && s.items.length === 9 ? s.items : makeEmptyItems();
-          state.accounts.Mats.titleTpl = (s.titleTpl && s.titleTpl.Mats) || '{Marke} {Titel}';
-          state.accounts.Mats.trainingBank = (s.trainingBank && s.trainingBank.Mats) || [];
-          state.accounts.Mats.recentHooks = (s.recentHooks && s.recentHooks.Mats) || [];
+    function loadAccount(acc){
+      const base = makeEmptyAccount();
+      try {
+        const raw = localStorage.getItem(ACC_KEYS[acc]);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            ...base, ...p,
+            slot: typeof p.slot === 'number' ? Math.max(0, Math.min(8, p.slot)) : 0,
+            gender: ['Neutral','Frauen','Männer'].includes(p.gender) ? p.gender : 'Neutral',
+            genderManual: !!p.genderManual,
+            titleTpl: p.titleTpl || '{Marke} {Titel}',
+            trainingBank: Array.isArray(p.trainingBank) ? p.trainingBank : [],
+            recentHooks: Array.isArray(p.recentHooks) ? p.recentHooks : [],
+            items: Array.isArray(p.items) && p.items.length === 9 ? p.items : makeEmptyItems()
+          };
         }
-      }
+        // Einmalige Migration aus v5 falls noch nichts getrennt gespeichert ist
+        const v5 = JSON.parse(localStorage.getItem('vinted_fin_ios_v5')||'null');
+        if (v5 && v5.accounts && v5.accounts[acc]) {
+          const p = v5.accounts[acc];
+          return {
+            ...base, ...p,
+            items: Array.isArray(p.items) && p.items.length === 9 ? p.items : makeEmptyItems()
+          };
+        }
+      } catch {}
+      return base;
+    }
+
+    let activeAcc = 'Jonah';
+    try {
+      const savedAcc = localStorage.getItem(ACTIVE_ACC_KEY);
+      if (savedAcc === 'Mats' || savedAcc === 'Jonah') activeAcc = savedAcc;
     } catch {}
 
-    state.apiKey = loadPersistedKey() || '';
-    const accData = () => state.accounts[state.acc];
+    let apiKey = loadPersistedKey() || '';
+    const accounts = { Jonah: loadAccount('Jonah'), Mats: loadAccount('Mats') };
+
+    const accData = () => accounts[activeAcc];
     const currentItem = () => accData().items[accData().slot];
 
-    const save = () => { try { localStorage.setItem(KEY,JSON.stringify({ acc:state.acc, accounts:state.accounts })); } catch {} };
+    function saveAccount(acc = activeAcc){
+      try {
+        localStorage.setItem(ACC_KEYS[acc], JSON.stringify(accounts[acc]));
+        localStorage.setItem(ACTIVE_ACC_KEY, activeAcc);
+      } catch {}
+    }
     const toast = (m) => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); };
 
     function syncGenderButtons(){
@@ -347,21 +360,25 @@
     }
 
     function setAcc(a){
-      state.acc = a === 'Mats' ? 'Mats' : 'Jonah';
-      bJonah.classList.toggle('active',state.acc==='Jonah');
-      bMats.classList.toggle('active',state.acc==='Mats');
-      accLabel.textContent = state.acc;
+      activeAcc = a === 'Mats' ? 'Mats' : 'Jonah';
+      bJonah.classList.toggle('active',activeAcc==='Jonah');
+      bMats.classList.toggle('active',activeAcc==='Mats');
+      accLabel.textContent = activeAcc;
+      outAcc.textContent = activeAcc;
       syncGenderButtons();
-      save(); renderSlots(); loadForm(); renderOut();
+      saveAccount(activeAcc);
+      renderSlots(); loadForm(); renderOut();
     }
 
-    function setGender(g){
-      accData().gender = g;
+    function setGender(g, manual=false){
+      const d = accData();
+      d.gender = g;
+      if (manual) d.genderManual = true;
+      currentItem().aiText = '';
       syncGenderButtons();
-      const it = currentItem();
-      it.aiText = '';
-      save(); renderOut();
-      if(it.img && state.apiKey) runAI(false);
+      saveAccount(activeAcc);
+      renderOut();
+      if (manual && currentItem().img && apiKey) runAI(false);
     }
 
     function renderSlots(){
@@ -371,7 +388,7 @@
       dAcc.items.forEach((it,i)=>{
         const d=document.createElement('div');
         d.className='slot'+(i===dAcc.slot?' active':'')+(it.done?' done':'');
-        d.onclick=()=>{dAcc.slot=i;loadForm();renderSlots();renderOut();save();};
+        d.onclick=()=>{dAcc.slot=i;saveAccount();loadForm();renderSlots();renderOut();};
         d.innerHTML=it.img?`<img src="${it.img}">`:(i+1);
         slots.appendChild(d);
       });
@@ -394,7 +411,7 @@
       it.size=fSize.value.trim(); it.cond=fCond.value; it.price=fPrice.value.trim();
       it.cat=fCat.value.trim(); it.style=fStyle.value.trim(); it.measures=fMeasures.value.trim(); it.notes=fNotes.value.trim();
       it.aiText='';
-      save(); renderOut();
+      saveAccount(); renderOut();
     }
 
     function pickHook(it, reshuffle=false){
@@ -414,7 +431,7 @@
 
     function makeTags(it, shuffle=false){
       const gTag = (GENDER_META[accData().gender] || GENDER_META['Neutral']).tag;
-      const extra=[it.brand,it.color,it.cat].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>1);
+      const extra=[it.brand,it.color,it.cat,it.title].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>2 && x.length<20);
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
       return [...new Set([gTag,...extra,...pool])].slice(0,18).join(' ');
     }
@@ -424,7 +441,7 @@
       const cleanedTpl = tpl.replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi, '');
       const raw = (cleanedTpl || '{Marke} {Titel}')
         .replace(/\{Marke\}/gi, it.brand || '')
-        .replace(/\{Titel\}/gi, it.title || 'Vintage Piece')
+        .replace(/\{Titel\}/gi, it.title || 'Piece')
         .replace(/\{Farbe\}/gi, it.color || '')
         .replace(/\{Zustand\}/gi, it.cond || '')
         .replace(/\s*·\s*(?=\s*·|$)/g, '')
@@ -432,7 +449,7 @@
         .replace(/\s{2,}/g, ' ')
         .trim();
       const gEmoji = (GENDER_META[accData().gender] || GENDER_META['Neutral']).emoji;
-      return `${gEmoji} ${raw || 'Vintage Piece'}`;
+      return `${gEmoji} ${raw || 'Piece'}`;
     }
 
     function sanitizeOutputText(text, it){
@@ -457,7 +474,13 @@
 
       const head = formatTitle(it);
       const hook = pickHook(it, reshuffle);
-      const noteLine = it.notes ? `\n✨ Highlight: ${it.notes}` : '';
+      const specParts = [
+        it.color ? `in ${it.color}` : null,
+        it.brand ? `von ${it.brand}` : null,
+        it.style ? `(${it.style})` : null
+      ].filter(Boolean).join(' ');
+      const itemLine = specParts ? `\n✨ ${it.title || it.cat || 'Dieses Piece'} ${specParts} – sauberer Zustand (${it.cond}).` : '';
+      const noteLine = it.notes ? `\n🔥 Highlight: ${it.notes}` : '';
 
       const details = [
         it.cat ? `- Kategorie: ${it.cat}` : null,
@@ -472,7 +495,7 @@
       const txt = sanitizeOutputText([
         head,
         '',
-        `${hook}${noteLine}`,
+        `${hook}${itemLine}${noteLine}`,
         '',
         '📌 Details:',
         details,
@@ -492,7 +515,7 @@
       ].join('\n'), it);
 
       out.textContent=txt;
-      if(reshuffle){save();toast('Neu variiert');}
+      if(reshuffle){saveAccount();toast('Neu variiert');}
       return txt;
     }
 
@@ -502,21 +525,24 @@
       const it = currentItem();
       it.img=''; it.name=''; it.aiText=''; it.tags=''; it.done=false;
       thumb.removeAttribute('src');
-      save(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
+      saveAccount(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
     }
 
     function onFile(file){
       if(!file||!file.type.startsWith('image/'))return;
+      const accSnapshot = activeAcc;
       const r=new FileReader();
       r.onload=e=>{
-        const it = currentItem();
+        const dAcc = accounts[accSnapshot];
+        const it = dAcc.items[dAcc.slot];
         const hadImage = !!it.img;
         it.img=e.target.result;
         it.name=hadImage ? `${it.name || 'Bild'} + ${file.name || 'Foto'}` : (file.name||'Screenshot.png');
         it.done=false; it.aiText=''; it.tags='';
-        save(); renderSlots(); loadForm(); renderOut();
-        if(state.apiKey) runAI(false);
-        else aiStatus.textContent = 'Key im Key-Menü hinterlegen';
+        saveAccount(accSnapshot);
+        if (activeAcc === accSnapshot) { renderSlots(); loadForm(); renderOut(); }
+        if(apiKey) runAI(false, accSnapshot);
+        else if (activeAcc === accSnapshot) aiStatus.textContent = 'Key im Key-Menü hinterlegen';
       };
       r.readAsDataURL(file);
     }
@@ -529,8 +555,8 @@
         if(item.type.startsWith('image/')){onFile(item.getAsFile());toast('Bild eingefügt');break;}
     });
 
-    function getTrainingContext(){
-      const bank = (accData().trainingBank||[]).map(x => x.example).filter(Boolean);
+    function getTrainingContext(acc = activeAcc){
+      const bank = (accounts[acc].trainingBank||[]).map(x => x.example).filter(Boolean);
       return [...BASE_EXAMPLES, ...bank].slice(-5).join('\n---\n');
     }
 
@@ -539,7 +565,7 @@
       let lastErr='Unbekannt';
       for(const model of models){
         try{
-          const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(state.apiKey)}`,{
+          const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,{
             method:'POST', headers:{'Content-Type':'application/json'},
             body:JSON.stringify({contents:[{parts}]})
           });
@@ -551,20 +577,21 @@
       throw new Error(lastErr);
     }
 
-    async function runAI(openIfMissing=false){
-      const it = currentItem();
+    async function runAI(openIfMissing=false, targetAcc = activeAcc){
+      const dAcc = accounts[targetAcc];
+      const it = dAcc.items[dAcc.slot];
       if(!it.img) return toast('Erst ein Bild einfügen');
-      if(!state.apiKey){ if(openIfMissing) openModal('keyModal'); return toast('Key im Key-Menü hinterlegen'); }
-      aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI aktualisiert…';
+      if(!apiKey){ if(openIfMissing) openModal('keyModal'); return toast('Key im Key-Menü hinterlegen'); }
+      if(activeAcc === targetAcc){ aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI erkennt…'; }
       const [meta,b64]=it.img.split(',');
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-      const dAcc = accData();
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${dAcc.gender} (passe nur Emojis, Ansprache & Vibe an; KEINE Zeile "Zielgruppe:", KEIN Preis im Text).\nPreis-Strategie: Setze einen selbstbewussten Vinted-Resell-Einstiegspreis in EUR (Zahl ohne €), der ordentlich Erlös bringt und noch Verhandlungsspielraum lässt (eher höher als zu billig, z. B. bei guten Pieces 30–35+).\nMaße: Lasse "measures" IMMER leer (""), außer im Bild/Text steht absolut sicher ein echtes Maß.\nTitel-Vorlage: ${tpl}\nVermeide Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral") anhand Schnitt, Details & Vibe.\nPreis-Strategie: Selbstbewusster Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nMaße: Lasse "measures" IMMER leer (""), außer im Bild steht absolut sicher ein echtes Maß.\nTitel-Vorlage: ${tpl}\nVermeide Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext(targetAcc)}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
+        if(!dAcc.genderManual && ['Frauen','Männer','Neutral'].includes(p.gender)) dAcc.gender = p.gender;
         if(p.title)it.title=p.title; if(p.brand)it.brand=p.brand; if(p.color)it.color=p.color;
         if(p.size)it.size=p.size; if(p.cond)it.cond=p.cond;
         if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
@@ -572,28 +599,29 @@
         if(p.measures && !it.measures)it.measures=p.measures;
         if(p.notes && !it.notes)it.notes=p.notes;
         it.tags=makeTags(it,true); it.aiText='';
-        save(); loadForm(); renderOut();
-        aiStatus.textContent=`Aktualisiert (${model})`; toast('Aktualisiert');
+        saveAccount(targetAcc);
+        if(activeAcc === targetAcc){ syncGenderButtons(); loadForm(); renderOut(); aiStatus.textContent=`Aktualisiert (${model})`; toast(`Aktualisiert (${dAcc.gender})`); }
       }catch(err){
-        aiStatus.className='status err'; aiStatus.textContent=`Fehler: ${err.message}`;
+        if(activeAcc === targetAcc){ aiStatus.className='status err'; aiStatus.textContent=`Fehler: ${err.message}`; }
       }
-      aiBtn.disabled=false;
+      if(activeAcc === targetAcc) aiBtn.disabled=false;
     }
 
     async function polishWithAI(){
-      const it = currentItem();
-      if(!state.apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
+      const targetAcc = activeAcc;
+      const dAcc = accounts[targetAcc];
+      const it = dAcc.items[dAcc.slot];
+      if(!apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
       const base=buildText(false);
-      const dAcc = accData();
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch, menschlich und richtig stark mit vielen passenden Emojis im Stil der Referenzen (Archive/Niche-Vibe, Styling-Ideen wie Baby Tees, Zip Hoodies oder Chunky Boots, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe; KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details, KEINE erfundenen Maße, KEINE fertige Vinted-Kategorie-Pfadkette). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
+      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch, produktspezifisch und mit vielen passenden Emojis im Stil der Referenzen (Archive/Niche-Vibe, Styling-Ideen, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${dAcc.gender} (nur für Emojis & Vibe; KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details, KEINE erfundenen Maße). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext(targetAcc)}\n\nAktuelles Listing:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=sanitizeOutputText(text, it);
-        out.textContent=it.aiText;
+        if(activeAcc === targetAcc) out.textContent=it.aiText;
         (dAcc.recentHooks=dAcc.recentHooks||[]).push(it.aiText.slice(0,120));
         dAcc.recentHooks=dAcc.recentHooks.slice(-6);
-        save(); toast('Frischer KI-Text');
+        saveAccount(targetAcc); toast('Frischer KI-Text');
       }catch(err){ toast('Fehler: '+err.message); }
     }
 
@@ -619,7 +647,7 @@
 
     function copyAll(){navigator.clipboard.writeText(buildText(false));toast('Kopiert');}
     function copyPart(k){const it=currentItem();navigator.clipboard.writeText(k==='title'?formatTitle(it):(it.price||''));toast('Kopiert');}
-    function doneAndOpen(){copyAll();currentItem().done=true;save();renderSlots();window.open('https://www.vinted.de/items/new','_blank','noopener');}
+    function doneAndOpen(){copyAll();currentItem().done=true;saveAccount();renderSlots();window.open('https://www.vinted.de/items/new','_blank','noopener');}
 
     function renderTrainArchive(){
       const bank = accData().trainingBank || [];
@@ -630,9 +658,9 @@
     }
 
     function openModal(id){
-      if(id==='keyModal'){ keyInput.value=state.apiKey||''; }
+      if(id==='keyModal'){ keyInput.value=apiKey||''; }
       if(id==='trainModal'){
-        trainAcc.textContent=state.acc;
+        trainAcc.textContent=activeAcc;
         trainTitleInput.value='';
         trainExampleInput.value='';
         renderTrainArchive();
@@ -640,7 +668,7 @@
       document.getElementById(id).classList.add('open');
     }
     function closeModal(id){document.getElementById(id).classList.remove('open');}
-    function saveKey(){state.apiKey=keyInput.value.trim();savePersistedKey(state.apiKey);save();closeModal('keyModal');toast('Key für dieses Gerät gespeichert');}
+    function saveKey(){apiKey=keyInput.value.trim();savePersistedKey(apiKey);closeModal('keyModal');toast('Key für dieses Gerät gespeichert');}
 
     function saveTraining(){
       const dAcc = accData();
@@ -651,7 +679,7 @@
         dAcc.trainingBank = dAcc.trainingBank || [];
         dAcc.trainingBank.push({ titleTpl: tpl || dAcc.titleTpl, example: ex });
       }
-      save();
+      saveAccount();
       trainTitleInput.value='';
       trainExampleInput.value='';
       renderTrainArchive();
@@ -662,12 +690,22 @@
 
     function clearTrainingBank(){
       accData().trainingBank = [];
-      save();
+      saveAccount();
       renderTrainArchive();
       toast('Archiv geleert');
     }
 
-    setAcc(state.acc);
+    // Live-Sync zwischen Tabs/Fenstern desselben Browsers
+    window.addEventListener('storage', (e) => {
+      if (e.key === KEY_STORAGE) { apiKey = loadPersistedKey() || ''; return; }
+      if (e.key === ACC_KEYS.Jonah || e.key === ACC_KEYS.Mats) {
+        const acc = e.key === ACC_KEYS.Mats ? 'Mats' : 'Jonah';
+        accounts[acc] = loadAccount(acc);
+        if (activeAcc === acc) { syncGenderButtons(); renderSlots(); loadForm(); renderOut(); }
+      }
+    });
+
+    setAcc(activeAcc);
   </script>
 </body>
 </html>
