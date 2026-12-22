@@ -226,6 +226,31 @@
 
   <script>
     const KEY = 'vinted_fin_ios_v4';
+const KEY_STORAGE = 'vinted_gemini_api_key_v1';
+function loadPersistedKey() {
+  try {
+    const direct = localStorage.getItem(KEY_STORAGE);
+    if (direct && direct.trim()) return direct.trim();
+    for (const k of ['vinted_fin_ios_v4','vinted_fin_ios_v3','vinted_fin_ios_v2','vinted_fin_ios_v1']) {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.apiKey && String(parsed.apiKey).trim()) {
+        const found = String(parsed.apiKey).trim();
+        localStorage.setItem(KEY_STORAGE, found);
+        return found;
+      }
+    }
+  } catch {}
+  return '';
+}
+function savePersistedKey(val) {
+  try {
+    const clean = String(val || '').trim();
+    if (clean) localStorage.setItem(KEY_STORAGE, clean);
+    else localStorage.removeItem(KEY_STORAGE);
+  } catch {}
+}
     const BASE_EXAMPLES = [
 `☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.`,
 `🤎✨ Verkaufe diese super coole, warme Mütze in einem richtig schönen Braunton mit stylischem cremefarbenem Muster drauf. Die Farbkombi (Braun/Creme) passt einfach zu absolut jedem Herbst-/Winter-Outfit und gibt sofort den perfekten Y2K-, Streetwear- oder Cozy-Vibe!`
@@ -567,7 +592,7 @@
       document.getElementById(id).classList.add('open');
     }
     function closeModal(id){document.getElementById(id).classList.remove('open');}
-    function saveKey(){state.apiKey=keyInput.value.trim();save();closeModal('keyModal');toast('Key gespeichert');}
+    function saveKey(){state.apiKey=keyInput.value.trim();savePersistedKey(state.apiKey);save();closeModal('keyModal');toast('Key für dieses Gerät gespeichert');}
 
     function saveTraining(){
       const tpl = trainTitleInput.value.trim();
