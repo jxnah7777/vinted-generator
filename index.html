@@ -92,7 +92,7 @@
           <button id="bJonah" class="active" onclick="setAcc('Jonah')">Jonah</button>
           <button id="bMats" onclick="setAcc('Mats')">Mats</button>
         </div>
-        <div class="seg" title="Zielgruppe">
+        <div class="seg" title="Zielgruppe (nur für Emojis & Vibe)">
           <button id="gNeutral" class="active" onclick="setGender('Neutral')">Neutral</button>
           <button id="gFrauen" onclick="setGender('Frauen')">Frauen</button>
           <button id="gMaenner" onclick="setGender('Männer')">Männer</button>
@@ -153,7 +153,7 @@
                 <option>Zufriedenstellend</option>
               </select>
             </div>
-            <div><label>Preis (&euro;)</label><input id="fPrice" oninput="sync()" /></div>
+            <div><label>Preis (&euro; – nur Kopieren)</label><input id="fPrice" oninput="sync()" /></div>
             <div><label>Kategorie</label><input id="fCat" oninput="sync()" placeholder="z. B. Zip-Hoodie / Beanie" /></div>
             <div><label>Stil / Vibe</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Streetwear / Cozy" /></div>
             <div class="full"><label>Ma&szlig;e (optional)</label><input id="fMeasures" oninput="sync()" placeholder="z. B. L&auml;nge ca. 60 cm, Brust ca. 48 cm" /></div>
@@ -202,7 +202,7 @@
       <h3>Trainieren (<span id="trainAcc">Jonah</span>)</h3>
       <div style="margin-bottom:12px;">
         <label>Titel-Vorlage (neu hinzufügen)</label>
-        <input id="trainTitleInput" placeholder="z. B. {Marke} {Titel} · {Größe}" />
+        <input id="trainTitleInput" placeholder="z. B. {Marke} {Titel}" />
       </div>
       <div style="margin-bottom:12px;">
         <label>Beispielliste / Beschreibung (wird nach Speichern geleert)</label>
@@ -225,33 +225,45 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const KEY = 'vinted_fin_ios_v3';
+    const KEY = 'vinted_fin_ios_v4';
     const BASE_EXAMPLES = [
 `☁️🐻Wer Bock auf den ultimativen Kuschel-Hoodie für kalte Tage hat: Hier ist er! Diese ultra weiche, cremeweiße Damen-Zip-Jacke ist innen komplett mit dickem, flauschigem braunem Teddy-/Sherpa-Fell gefüttert (auch in der Kapuze!) – hält mega warm und ist unnormal gemütlich ❄️🔥.`,
 `🤎✨ Verkaufe diese super coole, warme Mütze in einem richtig schönen Braunton mit stylischem cremefarbenem Muster drauf. Die Farbkombi (Braun/Creme) passt einfach zu absolut jedem Herbst-/Winter-Outfit und gibt sofort den perfekten Y2K-, Streetwear- oder Cozy-Vibe!`
     ];
     const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift','#cleanfit','#retro'];
-    const HOOKS = {
-      'Neutral': [
-        '✨ Unkompliziertes Piece mit starkem Charakter – lässt sich sofort kombinieren und macht im Alltag direkt was her.',
-        '⚡ Frisch aussortiert und bereit für die nächste Runde: sauberer Schnitt, angenehmes Material, null Stress.',
-        '🔥 Richtig guter Allrounder für Zwischendurch – sitzt entspannt und passt zu vielen Looks.'
-      ],
-      'Frauen': [
-        '☁️💫 Wer Lust auf ein richtig schönes Piece mit Layering-Potenzial hat: sitzt mega schmeichelhaft und bringt sofort Vibe ins Outfit.',
-        '🤍✨ Weicher Griff, toller Fall und genau die richtige Mischung aus cozy und clean – perfekt für eure Rotation.',
-        '🧸🔥 Ein Lieblingsstück zum Reinschlüpfen: sieht angezogen super aus und lässt sich vielseitig stylen.'
-      ],
-      'Männer': [
-        '🖤⚡ Stabiler Fit mit klarer Silhouette – genau das Teil, das im Alltag ohne großes Nachdenken sitzt.',
-        '🔥👟 Sauberer Daily-Piece mit Street- und Retro-DNA, hält ordentlich was aus und passt zu Denim wie Cargo.',
-        '🧊🛠️ Guter Schnitt, angenehmer Stoff und direkt einsatzbereit für Übergang oder Winter.'
-      ]
+    const GENDER_META = {
+      'Neutral': {
+        emoji: '✨',
+        tag: '#unisex',
+        hooks: [
+          '✨ Unkompliziertes Piece mit starkem Charakter – lässt sich sofort kombinieren und macht im Alltag direkt was her.',
+          '⚡ Frisch aussortiert und bereit für die nächste Runde: sauberer Schnitt, angenehmes Material, null Stress.',
+          '🔥 Richtig guter Allrounder für Zwischendurch – sitzt entspannt und passt zu vielen Looks.'
+        ]
+      },
+      'Frauen': {
+        emoji: '🤍💫',
+        tag: '#damenmode',
+        hooks: [
+          '🤍💫 Wer Lust auf ein richtig schönes Piece mit Layering-Potenzial hat: sitzt mega schmeichelhaft und bringt sofort Vibe ins Outfit.',
+          '💅✨ Weicher Griff, toller Fall und genau die richtige Mischung aus cozy und clean – perfekt für eure Rotation.',
+          '🧸🌸 Ein Lieblingsstück zum Reinschlüpfen: sieht angezogen super aus und lässt sich vielseitig stylen.'
+        ]
+      },
+      'Männer': {
+        emoji: '🖤⚡',
+        tag: '#herrenmode',
+        hooks: [
+          '🖤⚡ Stabiler Fit mit klarer Silhouette – genau das Teil, das im Alltag ohne großes Nachdenken sitzt.',
+          '🔥🧢 Sauberer Daily-Piece mit Street- und Retro-DNA, hält ordentlich was aus und passt zu Denim wie Cargo.',
+          '🧊👊 Guter Schnitt, angenehmer Stoff und direkt einsatzbereit für Übergang oder Winter.'
+        ]
+      }
     };
 
     let state = {
       acc:'Jonah', gender:'Neutral', slot:0, apiKey:'',
-      titleTpl:{ Jonah:'{Marke} {Titel} · {Größe}', Mats:'{Marke} {Titel} · {Größe}' },
+      titleTpl:{ Jonah:'{Marke} {Titel}', Mats:'{Marke} {Titel}' },
       trainingBank:{ Jonah:[], Mats:[] },
       recentHooks:{ Jonah:[], Mats:[] },
       items:Array.from({length:9},()=>({
@@ -324,9 +336,10 @@
     }
 
     function pickHook(it, reshuffle=false){
-      const pool = HOOKS[state.gender] || HOOKS['Neutral'];
+      const meta = GENDER_META[state.gender] || GENDER_META['Neutral'];
+      const pool = meta.hooks;
       const hist = state.recentHooks[state.acc] || [];
-      if(reshuffle || !it.hookIdx){
+      if(reshuffle || typeof it.hookIdx !== 'number'){
         const candidates = pool.map((_,i)=>i).filter(i => i !== it.hookIdx && !hist.includes(pool[i]));
         const choice = (candidates.length ? candidates : pool.map((_,i)=>i))[Math.floor(Math.random()* (candidates.length || pool.length))];
         it.hookIdx = choice;
@@ -337,40 +350,54 @@
     }
 
     function makeTags(it, shuffle=false){
-      const gTag = state.gender === 'Frauen' ? '#damenmode' : state.gender === 'Männer' ? '#herrenmode' : '#unisex';
+      const gTag = (GENDER_META[state.gender] || GENDER_META['Neutral']).tag;
       const extra=[it.brand,it.color,it.cat].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>1);
       const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
       return [...new Set([gTag,...extra,...pool])].slice(0,18).join(' ');
     }
 
     function formatTitle(it){
-      const tpl = state.titleTpl[state.acc] || '{Marke} {Titel} · {Größe}';
-      return tpl
+      const tpl = state.titleTpl[state.acc] || '{Marke} {Titel}';
+      const cleanedTpl = tpl.replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi, '');
+      const raw = (cleanedTpl || '{Marke} {Titel}')
         .replace(/\{Marke\}/gi, it.brand || '')
         .replace(/\{Titel\}/gi, it.title || 'Vintage Piece')
-        .replace(/\{Größe\}|\{Groesse\}/gi, it.size || '')
         .replace(/\{Farbe\}/gi, it.color || '')
         .replace(/\{Zustand\}/gi, it.cond || '')
         .replace(/\s*·\s*(?=\s*·|$)/g, '')
         .replace(/^\s*·\s*|\s*·\s*$/g, '')
         .replace(/\s{2,}/g, ' ')
-        .trim() || 'Vintage Piece';
+        .trim();
+      const gEmoji = (GENDER_META[state.gender] || GENDER_META['Neutral']).emoji;
+      return `${gEmoji} ${raw || 'Vintage Piece'}`;
+    }
+
+    function sanitizeOutputText(text, it){
+      let outText = String(text || '').replace(/```[a-z]*|```/g,'').trim();
+      outText = outText.replace(/^.*Zielgruppe\s*:.*(?:\r?\n|$)/gim, '');
+      if(it && it.price){
+        const pEsc = it.price.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+        outText = outText.replace(new RegExp(`\\s*·?\\s*${pEsc}\\s*€`, 'g'), '');
+      }
+      return outText.replace(/\n{3,}/g,'\n\n').trim();
     }
 
     function buildText(reshuffle=false){
       const it=state.items[state.slot];
       if(reshuffle||!it.tags) it.tags=makeTags(it,reshuffle);
       if(reshuffle) it.aiText='';
-      if(it.aiText){ out.textContent=it.aiText; return it.aiText; }
+      if(it.aiText){
+        const clean = sanitizeOutputText(it.aiText, it);
+        out.textContent=clean;
+        return clean;
+      }
 
       const head = formatTitle(it);
-      const priceLine = it.price ? ` · ${it.price.replace(/\s*€?$/,'')} €` : '';
       const hook = pickHook(it, reshuffle);
       const noteLine = it.notes ? `\n▸ Hinweis: ${it.notes}` : '';
 
       const details = [
         it.cat ? `- Kategorie: ${it.cat}` : null,
-        `- Zielgruppe: ${state.gender}`,
         `- Farbe: ${it.color || 'siehe Fotos'}`,
         it.size ? `- Größe: ${it.size}` : null,
         `- Zustand: ${it.cond}`,
@@ -379,10 +406,10 @@
         `- Stil: ${it.style || 'Y2K / Vintage / Streetwear / Cozy Core'}`
       ].filter(Boolean).join('\n');
 
-      const txt = [
-        `${head}${priceLine}`,
+      const txt = sanitizeOutputText([
+        head,
         '',
-        `${hook} Ich sortiere gerade aus und gebe das Piece daher ab 🛍️.${noteLine}`,
+        `${hook}${noteLine}`,
         '',
         '📌 Details:',
         details,
@@ -391,6 +418,7 @@
         'Folge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) – einfach kurz Bescheid geben, dass du Follower bist! 🔥✨',
         '',
         '🎁 Paketrabatte für alle:',
+        'Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:',
         '- Ab 2 Teilen: 5 % Rabatt',
         '- Ab 3 Teilen: 10 % Rabatt',
         '- Ab 5 Teilen: 20 % Rabatt',
@@ -398,7 +426,7 @@
         '💬 Bei Fragen melde dich einfach! Privatverkauf, daher keine Garantie oder Rücknahme.',
         '',
         it.tags
-      ].join('\n');
+      ].join('\n'), it);
 
       out.textContent=txt;
       if(reshuffle){save();toast('Neu variiert');}
@@ -460,9 +488,9 @@
       aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI aktualisiert…';
       const [meta,b64]=it.img.split(',');
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
-      const tpl=state.titleTpl[state.acc]||'{Marke} {Titel} · {Größe}';
+      const tpl=(state.titleTpl[state.acc]||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(state.recentHooks[state.acc]||[]).join(' | ');
-      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${state.gender} (passe Ansprache, Emojis & Vibe deutlich darauf an).\nTitel-Vorlage: ${tpl}\nVermeide diese bisherigen Formulierungen/Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
+      const prompt=`Analysiere dieses Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nZielgruppe: ${state.gender} (passe nur Emojis, Ansprache & Vibe an; schreibe KEINE Zeile "Zielgruppe:" und KEINEN Preis in die Beschreibung).\nTitel-Vorlage: ${tpl}\nVermeide diese bisherigen Formulierungen/Wiederholungen: ${avoided}\nStil-Referenzen:\n${getTrainingContext()}\nAntworte NUR als JSON ohne Markdown: {"title":"","brand":"","color":"","size":"","cond":"Sehr gut","price":"","cat":"","style":"","measures":"","notes":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
@@ -485,10 +513,10 @@
       if(!state.apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
       const base=buildText(false);
       const avoided=(state.recentHooks[state.acc]||[]).join(' | ');
-      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch und nicht doppelt/zu ähnlich im Stil der Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte 5/10/20 %, Privatverkauf, Hashtags). Zielgruppe: ${state.gender}. Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
+      const prompt=`Schreibe diese Vinted-Beschreibung komplett frisch und ohne Wiederholungen im Stil der Referenzen (mit Emojis, 📌 Details, 📲 FOLLOW-SPECIAL 15 %, 🎁 Paketrabatte mit dem Satz "Hey, ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:", Privatverkauf, Hashtags). Zielgruppe: ${state.gender} (nur für Emojis & Vibe, KEINE "Zielgruppe:"-Zeile, KEIN Preis im Text, Größe nur in Details). Vermeide: ${avoided}\n\nReferenzen:\n${getTrainingContext()}\n\nAktuelles Listing:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
-        it.aiText=text.replace(/```[a-z]*|```/g,'').trim();
+        it.aiText=sanitizeOutputText(text, it);
         out.textContent=it.aiText;
         (state.recentHooks[state.acc]=state.recentHooks[state.acc]||[]).push(it.aiText.slice(0,120));
         state.recentHooks[state.acc]=state.recentHooks[state.acc].slice(-6);
