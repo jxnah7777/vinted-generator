@@ -37,6 +37,8 @@
     .btn:active { transform:scale(0.98); }
     .btn.primary { background:var(--teal); border-color:var(--teal); color:#041f21; }
     .btn.green { background:var(--emerald); border-color:var(--emerald); color:#042117; }
+    .btn.danger { background:rgba(239,68,68,0.14); border-color:rgba(239,68,68,0.45); color:#fca5a5; }
+    .btn.danger:hover { background:rgba(239,68,68,0.24); }
     .btn.ghost { background:transparent; color:var(--muted); font-weight:500; }
     .btn.mic { width:42px; height:42px; padding:0; justify-content:center; border-radius:12px; background:rgba(239,68,68,0.14); border-color:rgba(239,68,68,0.35); color:#fca5a5; }
     .btn.mic.on { background:var(--danger); border-color:var(--danger); color:#fff; animation:pulse 1s infinite; }
@@ -46,6 +48,7 @@
     @media (max-width:920px){ .grid{grid-template-columns:1fr;} }
     .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px; }
     .card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; font-size:0.92rem; font-weight:700; }
+    .card-head-right { display:flex; align-items:center; gap:8px; }
     .slots { display:grid; grid-template-columns:repeat(9,1fr); gap:6px; margin-bottom:12px; }
     .slot { aspect-ratio:1; border-radius:11px; border:1px dashed var(--border); background:var(--bg); display:grid; place-items:center; font-size:0.78rem; color:var(--muted); cursor:pointer; overflow:hidden; position:relative; }
     .slot img { width:100%; height:100%; object-fit:cover; }
@@ -114,7 +117,13 @@
     <div class="grid">
       <div>
         <div class="card">
-          <div class="card-head"><span>Stapel (<span id="accLabel">Jonah</span>)</span><span id="slotHint" style="color:var(--muted);font-weight:500;">1 / 9</span></div>
+          <div class="card-head">
+            <span>Stapel (<span id="accLabel">Jonah</span>)</span>
+            <div class="card-head-right">
+              <span id="slotHint" style="color:var(--muted);font-weight:500;">1 / 9</span>
+              <button class="btn danger" style="padding:5px 10px;font-size:0.76rem;" onclick="clearStack()">Stapel leeren</button>
+            </div>
+          </div>
           <div class="slots" id="slots"></div>
           <div class="drop" id="drop" onclick="fileInput.click()">
             <div style="font-weight:600;">Bild einf&uuml;gen (Strg+V) oder ablegen – startet sofort</div>
@@ -317,13 +326,11 @@
 
     function cleanSize(val) {
       let s = cleanField(val, 24).replace(/^gr\.?\s*/i, '').trim();
-      if (!s || UNKNOWN_RE.test(s) || /oder|bzw\.|ca\.|ungefähr|vermutlich|schätzung/i.test(s)) return '';
-      const euMatch = s.match(/\b(?:eu\s*)?(3[2-9]|4[0-9]|5[0-4])\b/i);
+      if (!s || UNKNOWN_RE.test(s) || /oder|bzw\.|ca\.|ungefähr|vermutlich|schätzung|unklar|nicht\s*sichtbar/i.test(s)) return '';
+      const euMatch = s.match(/^(?:eu\s*)?(3[2-9]|4[0-9]|5[0-4])$/i);
       if (euMatch) return `EU ${euMatch[1]}`;
-      const tokens = s.split(/[\s/,;|]+/).filter(Boolean);
-      const alpha = tokens.find(t => /^(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl|one\s*size)$/i.test(t));
-      if (alpha) return alpha.toUpperCase();
-      return tokens.length === 1 ? s.toUpperCase() : '';
+      if (/^(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl|one\s*size)$/i.test(s)) return s.toUpperCase();
+      return '';
     }
 
     function loadAccount(acc){
@@ -501,7 +508,6 @@
       if (!(it && it.showMeasures && it.measures)) {
         s = s.replace(/^.*Maße.*(?:\r?\n|$)/gim, '');
       }
-      // Falls KI eine zweite Größe in den Fließtext schreibt, nur die bestätigte Größe aus Details behalten
       const sizeLines = s.match(/^- Größe:.*$/gim) || [];
       if (sizeLines.length > 1) {
         let seenSize = false;
@@ -582,6 +588,19 @@
       saveAccount(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
     }
 
+    function clearStack(){
+      const dAcc = accData();
+      const hasAny = dAcc.items.some(it => it.img || it.title || it.aiText || it.notes);
+      if (!hasAny) return toast('Stapel ist schon leer');
+      if (!confirm(`Alle 9 Slots im Stapel von ${activeAcc} wirklich leeren?`)) return;
+      dAcc.items = makeEmptyItems();
+      dAcc.slot = 0;
+      thumb.removeAttribute('src');
+      saveAccount(activeAcc);
+      renderSlots(); loadForm(); renderOut();
+      toast(`Stapel (${activeAcc}) geleert`);
+    }
+
     function onFile(file){
       if(!file||!file.type.startsWith('image/'))return;
       const accSnapshot = activeAcc;
@@ -640,7 +659,7 @@
       const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
       const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
       const avoided=(dAcc.recentHooks||[]).join(' | ');
-      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nGRÖSSE: Schreibe "size" NUR, wenn im Bild ein Größenetikett / eine klare Größe sichtbar ist – sonst IMMER "" (niemals schätzen, keine Doppelgrößen).\nMARKE/FARBE: Wenn nicht sicher erkennbar, IMMER "" (niemals "Unbekannt").\nphotoTip: 1 kurze Randnotiz (max. 16 Wörter) zu Framing/Falten/Details. Licht/Hintergrund nur bei Unlesbarkeit.\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":"","photoTip":""}`;
+      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nGRÖSSE: Schreibe "size" NUR, wenn im Bild ein Größenetikett / eine klare Größe buchstäblich lesbar ist – sonst IMMER "" (0 % Raten, keine Doppelgrößen).\nMARKE/FARBE: Wenn nicht sicher erkennbar, IMMER "" (niemals "Unbekannt").\nphotoTip: 1 kurze Randnotiz (max. 16 Wörter) zu Framing/Falten/Details. Licht/Hintergrund nur bei Unlesbarkeit.\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":"","photoTip":""}`;
       try{
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
@@ -649,7 +668,7 @@
         it.brand=cleanBrand(p.brand);
         if(p.color)it.color=cleanField(p.color,45);
         const aiSize = cleanSize(p.size);
-        if (aiSize) it.size = aiSize;
+        it.size = aiSize || '';
         if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
         if(p.cat)it.cat=cleanField(p.cat,45);
         if(p.style)it.style=cleanField(p.style,65);
