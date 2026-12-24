@@ -180,7 +180,7 @@
               <input id="fMeasures" oninput="sync()" placeholder="bleibt im Text aus, solange nicht freigegeben" />
               <label class="chk"><input type="checkbox" id="fShowMeasures" onchange="sync()" /> Ma&szlig;e in der Beschreibung anzeigen</label>
             </div>
-            <div class="full"><label>Besonderheiten / Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
+            <div class="full"><label>Besonderheiten / Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;"><button type="button" class="btn sec" id="btnVoiceNotes" onclick="voiceNotes()">🎤 Reinreden</button><button type="button" class="btn sec" id="btnUndoVoice" onclick="undoVoiceNotes()" disabled>↩ Reinrede rückgängig</button></div><div id="voiceStatus" class="hint" style="margin-top:6px;"></div></div>
           </div>
           <div class="note-foot" id="photoNote">
             <strong>Foto-Randnotiz:</strong> Noch kein Bild im Slot. Beim N&auml;chsten am besten glatt hinlegen, R&auml;nder komplett im Bild lassen und ein Detail-Foto mitnehmen.
@@ -691,7 +691,9 @@
       const base=buildText(false);
       const avoided=(dAcc.recentHooks||[]).join(' | ');
       const sizeRule = it.size ? `Größe exakt "${it.size}" (nur einmal in 📌 Details, keine zweite Größe).` : 'KEINE Größe im Text erwähnen.';
-      const prompt=`Schreibe GENAU EIN ruhiges, menschliches Vinted-Listing mit angenehmen Emojis (nicht übertrieben, keine Doppelungen). Zielgruppe: ${dAcc.gender}. VERBOTEN: "Kategorie:"-Zeile, "Zustand:"-Zeile, "Zielgruppe:"-Zeile, "Unbekannt", Preis im Text, Doppelgrößen, Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}. ${sizeRule} Nutze 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Vermeide: ${avoided}\n\nAusgangstext:\n${base}`;
+const STYLE_EXAMPLES=["Hollister Zip-Hoodie in Dunkelgrau mit dickem Pl\u00fcschfutter \u2013 Damen Gr. S \u2013 Super Cozy\n\n\ud83e\uddf8\u2728 Mega kuscheliger, schwerer Damen-Zipper von Hollister in zeitlosem Dunkelgrau mit richtig viel weichem Pl\u00fcsch- / Teddyfutter auf der Innenseite \u2013. H\u00e4lt extrem sch\u00f6n warm, sitzt super bequem und bringt genau diesen beliebten 2000er- / Y2K-Hollister-Cozy-Vibe mit \u2013 perfekt f\u00fcr kalte Tage oder als entspannter Alltagslook! Ich r\u00e4ume aktuell meinen Kleiderschrank aus und gebe ihn daher gerne ab \ud83d\udecd\ufe0f.\n\n\ud83d\udccc Details:\n- Marke: Hollister\n- Kategorie: Damen Zip-Hoodie / Zipper / gef\u00fctterte Sweatjacke\n- Farbe & Gr\u00f6\u00dfe: Dunkelgrau, Gr. S\n- Stil & Features: Dickes Teddy- / Pl\u00fcsch-Innenfutter, durchgehender Rei\u00dfverschluss, gef\u00fctterte Kapuze, seitliche Taschen\n\n\ud83d\udcf2 FOLLOW-SPECIAL:\nFolge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) \u2013 einfach kurz Bescheid geben, dass du Follower bist! \ud83d\udd25\u2728\n\n\ud83c\udf81 Paketrabatte:\n- Ab 2 Teilen: 5 % Rabatt\n- Ab 3 Teilen: 10 % Rabatt\n- Ab 5 Teilen: 20 % Rabatt\n\n\u2139\ufe0f Hinweis: Nur der Zipper steht zum Verkauf, andere abgebildete Sachen dienen nur der Ansicht.\n\n\ud83d\udcac Bei Fragen oder f\u00fcr genaue Ma\u00dfe melde dich gerne! Privatverkauf, daher keine Garantie oder R\u00fccknahme.\n\n#hollister #hollisterzipper #ziphoodie #dunkelgrau #pl\u00fcschfutter #teddyfutter #grS #y2k #2000er #cozystyle #vintagehollister #hollisterco #preppy #winterhoodie #streetwear #Hollister #Abercrombie&Fitch #Niche #Archive", "Esprit Weste / Pl\u00fcschweste in Creme \u2013 Damen Gr. 34 \u2013 Cozy & Clean Girl\n\n\ud83e\udd0d\u2728 Super sch\u00f6ne, kuschelige Damen-Weste von Esprit in zeitlosem Creme / Off-White mit weichem Pl\u00fcsch-Detail \u2013. Sie l\u00e4sst sich mega easy \u00fcber Strickpullover, Longsleeves oder Hoodies layern, h\u00e4lt angenehm warm und bringt diesen cleanen, gem\u00fctlichen Herbst-/Winter-Vibe mit! Ich r\u00e4ume aktuell meinen Kleiderschrank aus und gebe sie daher gerne ab \ud83d\udecd\ufe0f.\n\n\ud83d\udccc Details:\n- Marke: Esprit\n- Kategorie: Damen Weste / Pl\u00fcschweste / Steppweste\n- Farbe & Gr\u00f6\u00dfe: Creme / Off-White, Gr. 34 (XS)\n- Stil: Cozy / Clean Girl / Old Money / Casual Layering\n\n\ud83d\udcf2 FOLLOW-SPECIAL:\nFolge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) \u2013 einfach kurz Bescheid geben, dass du Follower bist! \ud83d\udd25\u2728\n\n\ud83c\udf81 Paketrabatte:\n- Ab 2 Teilen: 5 % Rabatt\n- Ab 3 Teilen: 10 % Rabatt\n- Ab 5 Teilen: 20 % Rabatt\n\n\u2139\ufe0f Hinweis: Nur die Weste steht zum Verkauf, andere abgebildete Sachen dienen nur der Ansicht.\n\n\ud83d\udcac Bei Fragen oder f\u00fcr genaue Ma\u00dfe melde dich gerne! Privatverkauf, daher keine Garantie oder R\u00fccknahme.\n\n#esprit #espritweste #pl\u00fcschweste #teddyweste #creme #offwhite #damenweste #gr34 #xs #cleangirl #cozystyle #oldmoney #layering #herbstwinter #vintageesprit #y2k #Niche #Archive"];
+      const voiceAngles=['locker & warm','clean & modern','editorial/cozy','alltagsnah'];
+      const prompt=`Schreibe GENAU EIN ruhiges, menschliches Vinted-Listing mit angenehmen Emojis (nicht übertrieben, keine Doppelungen). Zielgruppe: ${dAcc.gender}. VERBOTEN: "Kategorie:"-Zeile, "Zustand:"-Zeile, "Zielgruppe:"-Zeile, "Unbekannt", Preis im Text, Doppelgrößen, Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}. ${sizeRule} Nutze 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Grundgerüst aus 2 Mustern übernehmen (Aufbau, Detail-Blöcke, FOLLOW-SPECIAL 15 %, Paketrabatte, Hinweis, Privatverkauf, Hashtags), ABER jedes Mal FRISCH und EIGENSTÄNDIG neu formulieren (kein Copy-Paste, Blickwinkel: ${voiceAngles[Math.floor(Math.random()*voiceAngles.length)]}). Muster:\n${STYLE_EXAMPLES.join('\n---\n')}\nVermeide: ${avoided}\n\nAusgangstext:\n${base}`;
       try{
         const {text}=await callGemini([{text:prompt}]);
         it.aiText=dedupeListingText(text, it);
@@ -786,6 +788,38 @@
     setAcc(activeAcc);
   
 let _rec=null;function startVoice(onFinal,onStatus){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onStatus('Spracheingabe wird in diesem Browser nicht unterstützt.');return;}if(_rec){try{_rec.stop()}catch(e){}_rec=null;onStatus('Aufnahme gestoppt.');return;}const r=new SR();r.lang='de-DE';r.interimResults=false;r.maxAlternatives=1;onStatus('Höre zu … bitte kurz sprechen.');r.onresult=ev=>{const t=(ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();if(t)onFinal(t);};r.onerror=e=>onStatus('Sprachfehler: '+(e.error||'unbekannt'));r.onend=()=>{_rec=null;};_rec=r;r.start();}
+
+let _voicePrevNotes=null,_voiceRec=null;
+function voiceNotes(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const st=document.getElementById('voiceStatus');
+  if(!SR){if(st)st.textContent='Spracheingabe wird in diesem Browser nicht unterstützt.';return;}
+  if(_voiceRec){try{_voiceRec.stop();}catch(e){}_voiceRec=null;if(st)st.textContent='Aufnahme gestoppt.';return;}
+  const r=new SR();r.lang='de-DE';r.interimResults=false;r.maxAlternatives=1;
+  if(st)st.textContent='Höre zu … kurz sprechen.';
+  r.onresult=ev=>{
+    const spoken=(ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();
+    if(!spoken)return;
+    const ta=document.getElementById('fNotes');
+    if(!ta)return;
+    _voicePrevNotes=ta.value;
+    ta.value=(ta.value.trim()?ta.value.trim()+'\n':'')+spoken;
+    const u=document.getElementById('btnUndoVoice');if(u)u.disabled=false;
+    if(st)st.textContent='Reingeredet: "'+spoken+'" (bei Fehler: Reinrede rückgängig).';
+    if(typeof sync==='function')sync();
+  };
+  r.onerror=e=>{if(st)st.textContent='Sprachfehler: '+(e.error||'unbekannt');};
+  r.onend=()=>{_voiceRec=null;};
+  _voiceRec=r;r.start();
+}
+function undoVoiceNotes(){
+  if(_voicePrevNotes===null)return;
+  const ta=document.getElementById('fNotes');
+  if(ta){ta.value=_voicePrevNotes;if(typeof sync==='function')sync();}
+  _voicePrevNotes=null;
+  const u=document.getElementById('btnUndoVoice');if(u)u.disabled=true;
+  const st=document.getElementById('voiceStatus');if(st)st.textContent='Letzte Reinrede rückgängig gemacht.';
+}
 </script>
 </body>
 </html>
