@@ -81,53 +81,9 @@ function draw(){
   w.append(b,p,s);c.append(i,w);c.onclick=()=>edit(d);G.appendChild(c)});
 }
 /* Sortieren */
-const STYLE_EXAMPLES=["Hollister Zip-Hoodie in Dunkelgrau mit dickem Pl?schfutter ? Damen Gr. S ? Super Cozy
-
-??? Mega kuscheliger, schwerer Damen-Zipper von Hollister in zeitlosem Dunkelgrau mit richtig viel weichem Pl?sch- / Teddyfutter auf der Innenseite ?. H?lt extrem sch?n warm, sitzt super bequem und bringt genau diesen beliebten 2000er- / Y2K-Hollister-Cozy-Vibe mit ? perfekt f?r kalte Tage oder als entspannter Alltagslook! Ich r?ume aktuell meinen Kleiderschrank aus und gebe ihn daher gerne ab ???.
-
-?? Details:
-- Marke: Hollister
-- Kategorie: Damen Zip-Hoodie / Zipper / gef?tterte Sweatjacke
-- Farbe & Gr??e: Dunkelgrau, Gr. S
-- Stil & Features: Dickes Teddy- / Pl?sch-Innenfutter, durchgehender Rei?verschluss, gef?tterte Kapuze, seitliche Taschen
-
-?? FOLLOW-SPECIAL:
-Folge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) ? einfach kurz Bescheid geben, dass du Follower bist! ???
-
-?? Paketrabatte:
-- Ab 2 Teilen: 5 % Rabatt
-- Ab 3 Teilen: 10 % Rabatt
-- Ab 5 Teilen: 20 % Rabatt
-
-?? Hinweis: Nur der Zipper steht zum Verkauf, andere abgebildete Sachen dienen nur der Ansicht.
-
-?? Bei Fragen oder f?r genaue Ma?e melde dich gerne! Privatverkauf, daher keine Garantie oder R?cknahme.
-
-#hollister #hollisterzipper #ziphoodie #dunkelgrau #pl?schfutter #teddyfutter #grS #y2k #2000er #cozystyle #vintagehollister #hollisterco #preppy #winterhoodie #streetwear #Hollister #Abercrombie&Fitch #Niche #Archive", "Esprit Weste / Pl?schweste in Creme ? Damen Gr. 34 ? Cozy & Clean Girl
-
-???Super sch?ne, kuschelige Damen-Weste von Esprit in zeitlosem Creme / Off-White mit weichem Pl?sch-Detail ?. Sie l?sst sich mega easy ?ber Strickpullover, Longsleeves oder Hoodies layern, h?lt angenehm warm und bringt diesen cleanen, gem?tlichen Herbst-/Winter-Vibe mit! Ich r?ume aktuell meinen Kleiderschrank aus und gebe sie daher gerne ab ???.
-
-?? Details:
-- Marke: Esprit
-- Kategorie: Damen Weste / Pl?schweste / Steppweste
-- Farbe & Gr??e: Creme / Off-White, Gr. 34 (XS)
-- Stil: Cozy / Clean Girl / Old Money / Casual Layering
-
-?? FOLLOW-SPECIAL:
-Folge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) ? einfach kurz Bescheid geben, dass du Follower bist! ???
-
-?? Paketrabatte:
-- Ab 2 Teilen: 5 % Rabatt
-- Ab 3 Teilen: 10 % Rabatt
-- Ab 5 Teilen: 20 % Rabatt
-
-?? Hinweis: Nur die Weste steht zum Verkauf, andere abgebildete Sachen dienen nur der Ansicht.
-
-?? Bei Fragen oder f?r genaue Ma?e melde dich gerne! Privatverkauf, daher keine Garantie oder R?cknahme.
-
-#esprit #espritweste #pl?schweste #teddyweste #creme #offwhite #damenweste #gr34 #xs #cleangirl #cozystyle #oldmoney #layering #herbstwinter #vintageesprit #y2k #Niche #Archive"];const shrinkFast=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>r(b||f),'image/jpeg',.72)};i.onerror=()=>r(f);i.src=url(f)});const buildPrompt=n=>{const angles=['locker & warm','clean & modern','editorial/cozy','alltagsnah & direkt'];const angle=angles[Math.floor(Math.random()*angles.length)];return `Du hilfst beim Verkauf gebrauchter Artikel auf Vinted.de. Du bekommst ${n} Fotos in der Reihenfolge 1 bis ${n}. Mehrere Fotos zeigen oft denselben Artikel (Vorder-/R?ckseite, Etikett, Details). Gruppiere sie nach Artikel. Nutze die folgenden 2 Muster als Grundger?st (Aufbau, Detail-Bl?cke, FOLLOW-SPECIAL 15%, Paketrabatte, Hinweis, Privatverkauf, Hashtags), ABER formuliere den Text jedes Mal FRISCH und EIGENST?NDIG neu (kein starres Copy-Paste, wechselnder Einstieg, Blickwinkel: ${angle}). Nur Sichtbares aus den Fotos nutzen, nichts erfinden: ${STYLE_EXAMPLES.map((e,i)=>`[Muster ${i+1}]: ${e}`).join(' 
----
- ')}. Antworte NUR mit JSON ohne Markdown: {"artikel":[{"bilder":[Nummern],"titel":"max 60 Zeichen Marke+Artikel+Gr??e+Farbe","beschreibung":"Grundger?st beibehalten, aber frisch neu formuliert mit Hashtags am Ende","kategorie":"","marke":"leer wenn unklar","groesse":"leer wenn unklar","zustand":"Neu mit Etikett|Neu ohne Etikett|Sehr gut|Gut|Zufriedenstellend","farbe":"","preis":"realistischer Vinted-Richtwert in Euro als Zahl oder Spanne, z. B. 15-20"}]}. Jedes Foto geh?rt zu genau einem Artikel. Alles auf Deutsch.`;};
+const STYLE_EXAMPLES=[];const shrinkFast=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>r(b||f),'image/jpeg',.72)};i.onerror=()=>r(f);i.src=url(f)});const buildPrompt=n=>`Du hilfst beim Verkauf gebrauchter Artikel auf Vinted.de. Du bekommst ${n} Fotos in der Reihenfolge 1 bis ${n}. Mehrere Fotos zeigen oft denselben Artikel (Vorder-/R?ckseite, Etikett, Details). Gruppiere sie nach Artikel. Stil-Orientierung (NUR Ton, Struktur und Niveau ? KEIN Copy-Paste, KEINE Phrasen oder Satzanf?nge ?bernehmen, jedes Mal komplett neu und frisch formulieren, wechselnder Einstieg): ${STYLE_EXAMPLES.length?STYLE_EXAMPLES.map((e,i)=>`[Muster ${i+1}]: ${e}`).join(' | '):'locker, klar, modern'}. Antworte NUR mit JSON ohne Markdown: {"artikel":[{"bilder":[Nummern],"titel":"max 60 Zeichen Marke+Artikel+Gr??e+Farbe","beschreibung":"4-7 kurze freundliche Zeilen, frisch formuliert, nur Sichtbares, nichts erfinden, am Ende 3-5 Hashtags","kategorie":"","marke":"leer wenn unklar","groesse":"leer wenn unklar","zustand":"Neu mit Etikett|Neu ohne Etikett|Sehr gut|Gut|Zufriedenstellend","farbe":"","preis":"realistischer Vinted-Richtwert in Euro als Zahl oder Spanne, z. B. 15-20"}]}. Jedes Foto geh?rt zu genau einem Artikel. Alles auf Deutsch.`;
+$('go').onclick=async()=>{$('go').disabled=true;
+ const batch=tray.slice(0,14);msg(`Claude sortiert ${batch.length} Foto(s) …`);
  try{const imgs=await Promise.all(batch.map(p=>shrinkFast(p.blob)));
    const j=await sample.json(buildPrompt(batch.length),{images:imgs,modelTier:'fast'});
   const used=new Set();
@@ -137,7 +93,6 @@ Folge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes a
   msg(`${used.size?'Fertig: ':''}${j.artikel?j.artikel.length:0} Inserat(e) erstellt.`+(tray.length?` ${tray.length} Foto(s) übrig – nochmal tippen.`:''))}
  catch(e){msg('Fehler: '+(e&&e.message||e))}draw()};
 /* Editor mit Vorschau */
-let _rec=null;function startVoice(onFinal,onStatus){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onStatus('Spracheingabe wird in diesem Browser nicht unterst?tzt.');return;}if(_rec){try{_rec.stop()}catch(e){}_rec=null;onStatus('Aufnahme gestoppt.');return;}const r=new SR();r.lang='de-DE';r.interimResults=false;r.maxAlternatives=1;onStatus('H?re zu ? bitte kurz sprechen.');r.onresult=ev=>{const t=(ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();if(t)onFinal(t);};r.onerror=e=>onStatus('Sprachfehler: '+(e.error||'unbekannt'));r.onend=>{_rec=null;};_rec=r;r.start();}
 const FIELDS=[['titel','Titel'],['kategorie','Kategorie'],['marke','Marke'],['groesse','Größe'],['zustand','Zustand'],['farbe','Farbe'],['preis','Preis (€)']];
 function full(d){const f=d.f;return `${f.titel||''}\n\n${f.beschreibung||''}\n\nZustand: ${f.zustand||''}${f.groesse?'\nGröße: '+f.groesse:''}${f.marke?'\nMarke: '+f.marke:''}${f.farbe?'\nFarbe: '+f.farbe:''}`}
 function edit(d){cur=d;const S=$('sheet');S.textContent='';
@@ -147,7 +102,7 @@ function edit(d){cur=d;const S=$('sheet');S.textContent='';
  const upd=()=>{h.textContent=d.f.titel||'Ohne Titel';pr.textContent=d.f.preis?d.f.preis+' €':'';pl.textContent='';[d.f.zustand,d.f.groesse,d.f.marke,d.f.farbe,d.f.kategorie].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.className='pill';s.textContent=t;pl.appendChild(s)});ds.textContent=d.f.beschreibung||''};
  const fm=document.createElement('div');
  const mk=(k,l,ta)=>{const w=document.createElement('div'),lb=document.createElement('label'),inp=document.createElement(ta?'textarea':'input');lb.textContent=l;inp.value=d.f[k]||'';inp.oninput=()=>{d.f[k]=inp.value;upd();save(d)};w.append(lb,inp);return w};
- fm.append(mk('titel','Titel'),mk('beschreibung','Beschreibung',1));const vRow=document.createElement('div');vRow.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;';const vBtn=document.createElement('button');vBtn.type='button';vBtn.className='btn sec';vBtn.textContent='?? Reinreden';const uBtn=document.createElement('button');uBtn.type='button';uBtn.className='btn sec';uBtn.textContent='? Reinrede r?ckg?ngig';uBtn.disabled=!d._voicePrev;const vInfo=document.createElement('div');vInfo.className='hint';const descTa=fm.querySelector('textarea');vBtn.onclick=()=>startVoice(spoken=>{d._voicePrev=d.f.beschreibung||'';d._voiceLast=spoken;const curTxt=(d.f.beschreibung||'').trim();d.f.beschreibung=(curTxt?curTxt+'\n\n':'')+'Hinweis: '+spoken;if(descTa)descTa.value=d.f.beschreibung;uBtn.disabled=false;vInfo.textContent='Reingeredet: "'+spoken+'" (bei Fehler: ?Reinrede r?ckg?ngig?).';upd();save(d);},s=>{vInfo.textContent=s;});uBtn.onclick=()=>{if(typeof d._voicePrev==='string'){d.f.beschreibung=d._voicePrev;delete d._voicePrev;delete d._voiceLast;if(descTa)descTa.value=d.f.beschreibung;uBtn.disabled=true;vInfo.textContent='Letzte Reinrede entfernt.';upd();save(d);}};vRow.append(vBtn,uBtn);fm.append(vRow,vInfo);
+ fm.append(mk('titel','Titel'),mk('beschreibung','Beschreibung',1));
  const two=document.createElement('div');two.className='two';['kategorie','marke','groesse','zustand','farbe','preis'].forEach(k=>two.appendChild(mk(k,FIELDS.find(x=>x[0]===k)[1])));fm.appendChild(two);
  const st=document.createElement('div');st.className='stack';
  const bt=(t,c,f)=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=t;b.onclick=f;st.appendChild(b);return b};
