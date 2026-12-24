@@ -451,7 +451,7 @@
 
     function sync(){
       const it = currentItem();
-      it.title=cleanField(fTitle.value,80); it.brand=cleanBrand(fBrand.value); it.color=cleanField(fColor.value,45);
+      it.title=(typeof hardCleanTitle==='function' ? hardCleanTitle(cleanField(fTitle.value,80), it.brand, it.color, it.size, it.style) : cleanField(fTitle.value,80)); it.brand=cleanBrand(fBrand.value); it.color=cleanField(fColor.value,45);
       it.size=cleanSize(fSize.value); it.cond=fCond.value; it.price=fPrice.value.trim();
       it.cat=cleanField(fCat.value,45); it.style=cleanField(fStyle.value,65);
       it.measures=cleanField(fMeasures.value,70); it.showMeasures=!!fShowMeasures.checked;
@@ -495,7 +495,10 @@
         .replace(/^\s*·\s*|\s*·\s*$/g, '')
         .replace(/\s{2,}/g, ' ')
         .trim();
-      const gEmoji = (GENDER_META[accData().gender] || GENDER_META['Neutral']).emoji;
+      const _curIt = (accData().items && accData().items[accData().slot]) || {};
+      const gEmoji = (typeof pickProductEmojis === 'function')
+        ? pickProductEmojis(_curIt.color, accData().gender).join(' ')
+        : (GENDER_META[accData().gender] || GENDER_META['Neutral']).emoji;
       return `${gEmoji} ${raw || 'Piece'}`;
     }
 
@@ -582,7 +585,14 @@
       return txt;
     }
 
-    function renderOut(){ buildText(false); }
+    function renderOut(){
+    // HARD_RENDER_HOOK: Titel emoji-frei + Groesse im Titel + Farb/Gender-Emojis
+    const _dAcc = (typeof accData === 'function') ? accData() : { gender: 'Neutral' };
+    const _it = (_dAcc.items && _dAcc.items[_dAcc.slot]) ? _dAcc.items[_dAcc.slot] : null;
+    if (_it && typeof hardCleanTitle === 'function') {
+      _it.title = hardCleanTitle(_it.title, _it.brand, _it.color, _it.size, _it.style);
+    }
+ buildText(false); }
 
     function clearImage(){
       const it = currentItem();
@@ -667,7 +677,7 @@
         const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
         const p=JSON.parse(text.replace(/```json|```/g,'').trim());
         if(!dAcc.genderManual && ['Frauen','Männer','Neutral'].includes(p.gender)) dAcc.gender = p.gender;
-        if(p.title)it.title=cleanField(p.title,80);
+        if(p.title)it.title=(typeof hardCleanTitle==='function' ? hardCleanTitle(cleanField(p.title,80), it.brand, it.color, it.size, it.style) : cleanField(p.title,80));
         it.brand=cleanBrand(p.brand);
         if(p.color)it.color=cleanField(p.color,45);
         const aiSize = cleanSize(p.size);
