@@ -784,6 +784,8 @@
     });
 
     setAcc(activeAcc);
-  </script>
+  
+let _rec=null;function startVoice(onFinal,onStatus){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onStatus('Spracheingabe wird in diesem Browser nicht unterstützt.');return;}if(_rec){try{_rec.stop()}catch(e){}_rec=null;onStatus('Aufnahme gestoppt.');return;}const r=new SR();r.lang='de-DE';r.interimResults=false;r.maxAlternatives=1;onStatus('Höre zu … bitte kurz sprechen.');r.onresult=ev=>{const t=(ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();if(t)onFinal(t);};r.onerror=e=>onStatus('Sprachfehler: '+(e.error||'unbekannt'));r.onend=()=>{_rec=null;};_rec=r;r.start();}
+</script>
 </body>
 </html>
