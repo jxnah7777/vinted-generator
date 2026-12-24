@@ -1,120 +1,789 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<title>Vinted Studio</title>
-<meta name="claude:search" content="Handy- und Desktop-Seite für Vinted-Verkäufer: Fotos aufnehmen oder hochladen, Claude gruppiert sie automatisch zu einzelnen Artikeln und erstellt Titel, Beschreibung, Zustand und Preis. Entwürfe bleiben gespeichert, Vorschau vor dem Abschicken an Vinted.">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>
-:root{--bg:#f4f5f7;--card:#fff;--tx:#14181b;--mu:#6c767d;--ac:#0aa8b0;--ac2:#6a5cff;--bd:#e2e6ea;--sh:0 6px 24px rgba(20,30,40,.08);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1113;--card:#181c1f;--tx:#eef1f3;--mu:#98a2a8;--bd:#272d31;--sh:0 6px 24px rgba(0,0,0,.4)}}
-:root[data-theme="dark"]{--bg:#0e1113;--card:#181c1f;--tx:#eef1f3;--mu:#98a2a8;--bd:#272d31;--sh:0 6px 24px rgba(0,0,0,.4)}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,sans-serif}
-main{max-width:980px;margin:0 auto;padding:18px 16px 60px}
-header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
-h1{font-size:22px;margin:0;letter-spacing:-.02em}h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
-.seg{display:flex;background:var(--card);border:1px solid var(--bd);border-radius:999px;padding:3px}
-.seg button{border:0;background:none;color:var(--mu);padding:7px 14px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}.seg .on{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:18px;padding:16px;box-shadow:var(--sh);margin-bottom:16px}
-.btn{font:inherit;font-weight:600;border:0;border-radius:14px;padding:13px 16px;color:#fff;background:linear-gradient(90deg,var(--ac),var(--ac2));cursor:pointer}
-.btn.sec{background:transparent;color:var(--tx);border:1px solid var(--bd)}.btn:disabled{opacity:.45;cursor:default}.btn.big{width:100%}
-.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.tray{display:flex;gap:8px;overflow-x:auto;padding:12px 0 4px}.tray img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none}
-.hint{color:var(--mu);font-size:14px}#msg{margin:10px 0 0;color:var(--mu);font-size:14px;min-height:1em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
-.it{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden;cursor:pointer;box-shadow:var(--sh)}
-.it img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}.it div{padding:10px 12px}.it b{display:block;font-size:15px;line-height:1.25;max-height:2.5em;overflow:hidden}
-.pill{display:inline-block;font-size:12px;padding:2px 9px;border-radius:999px;border:1px solid var(--bd);color:var(--mu);margin:4px 4px 0 0}.pill.ok{color:#17a05a;border-color:#17a05a}
-.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:9}
-.sheet{background:var(--bg);width:100%;max-width:920px;max-height:94vh;overflow:auto;border-radius:22px 22px 0 0;padding:16px;display:grid;gap:16px}
-@media(min-width:800px){.ov{align-items:center}.sheet{border-radius:22px;grid-template-columns:1fr 1fr}}
-.car{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:14px;gap:6px}.car img{width:100%;flex:none;scroll-snap-align:center;aspect-ratio:4/5;object-fit:cover;border-radius:14px}
-.pv h2{font-size:20px;margin:12px 0 2px}.price{font-size:22px;font-weight:700;color:var(--ac)}.pv p{white-space:pre-wrap;margin:10px 0}
-label{display:block;font-size:12px;color:var(--mu);margin:9px 0 3px}input,textarea{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:9px}textarea{min-height:130px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stack{display:grid;gap:8px;margin-top:12px}.empty{text-align:center;color:var(--mu);padding:26px 0}
-[hidden]{display:none!important}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vinted – Jonah & Mats</title>
+  <style>
+    :root {
+      --bg:#0b0f14; --panel:#121821; --panel-2:#18212d; --border:#253244;
+      --text:#eef3f8; --muted:#93a4b8; --teal:#09B1BA; --emerald:#10b981;
+      --danger:#ef4444; --radius:16px;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body {
+      font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+      background:radial-gradient(circle at top right,rgba(9,177,186,0.14),transparent 38%),var(--bg);
+      color:var(--text); min-height:100vh; padding:18px 16px 48px; -webkit-font-smoothing:antialiased;
+    }
+    .wrap { max-width:1220px; margin:0 auto; }
+    .top {
+      position:sticky; top:12px; z-index:20;
+      display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;
+      padding:12px 16px; margin-bottom:18px;
+      background:rgba(18,24,33,0.88); backdrop-filter:blur(18px);
+      border:1px solid var(--border); border-radius:20px;
+    }
+    .title { font-size:1.05rem; font-weight:700; letter-spacing:-0.01em; }
+    .controls { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+    .seg { display:inline-flex; background:var(--bg); border:1px solid var(--border); border-radius:12px; padding:3px; }
+    .seg button { border:none; background:transparent; color:var(--muted); padding:6px 12px; border-radius:9px; font-weight:600; font-size:0.84rem; cursor:pointer; }
+    .seg button.active { background:var(--teal); color:#041e20; }
+    .btn {
+      border:1px solid var(--border); background:var(--panel-2); color:var(--text);
+      padding:9px 14px; border-radius:12px; font-weight:600; font-size:0.86rem;
+      cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:0.15s;
+    }
+    .btn:active { transform:scale(0.98); }
+    .btn.primary { background:var(--teal); border-color:var(--teal); color:#041f21; }
+    .btn.green { background:var(--emerald); border-color:var(--emerald); color:#042117; }
+    .btn.danger { background:rgba(239,68,68,0.14); border-color:rgba(239,68,68,0.45); color:#fca5a5; }
+    .btn.danger:hover { background:rgba(239,68,68,0.24); }
+    .btn.ghost { background:transparent; color:var(--muted); font-weight:500; }
+    .btn.mic { width:42px; height:42px; padding:0; justify-content:center; border-radius:12px; background:rgba(239,68,68,0.14); border-color:rgba(239,68,68,0.35); color:#fca5a5; }
+    .btn.mic.on { background:var(--danger); border-color:var(--danger); color:#fff; animation:pulse 1s infinite; }
+    @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.05)} }
+
+    .grid { display:grid; grid-template-columns:1.05fr 0.95fr; gap:16px; }
+    @media (max-width:920px){ .grid{grid-template-columns:1fr;} }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:var(--radius); padding:16px; margin-bottom:16px; }
+    .card-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; font-size:0.92rem; font-weight:700; }
+    .card-head-right { display:flex; align-items:center; gap:8px; }
+    .slots { display:grid; grid-template-columns:repeat(9,1fr); gap:6px; margin-bottom:12px; }
+    .slot { aspect-ratio:1; border-radius:11px; border:1px dashed var(--border); background:var(--bg); display:grid; place-items:center; font-size:0.78rem; color:var(--muted); cursor:pointer; overflow:hidden; position:relative; }
+    .slot img { width:100%; height:100%; object-fit:cover; }
+    .slot.active { border:2px solid var(--teal); color:var(--text); }
+    .slot.done::after { content:"✓"; position:absolute; inset:0; background:rgba(16,185,129,0.82); color:#042117; display:grid; place-items:center; font-weight:900; }
+
+    .drop { border:1.5px dashed var(--border); border-radius:14px; padding:18px; text-align:center; background:rgba(11,15,20,0.55); cursor:pointer; }
+    .drop.over { border-color:var(--teal); background:rgba(9,177,186,0.08); }
+    .row { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:12px; }
+    .preview { display:none; align-items:center; gap:12px; margin-top:12px; padding-top:12px; border-top:1px solid var(--border); }
+    .preview.show { display:flex; }
+    .preview img { width:62px; height:62px; object-fit:cover; border-radius:11px; border:1px solid var(--border); }
+    .status { font-size:0.82rem; color:var(--muted); margin-top:3px; }
+    .status.err { color:#fca5a5; }
+
+    .voice-bar { display:flex; align-items:center; gap:10px; margin-bottom:12px; padding:10px 12px; border-radius:12px; background:var(--bg); border:1px solid var(--border); }
+    .fields { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width:540px){ .fields{grid-template-columns:1fr;} }
+    .full { grid-column:1/-1; }
+    label { display:block; font-size:0.76rem; color:var(--muted); margin-bottom:4px; font-weight:600; }
+    input,select,textarea { width:100%; background:var(--bg); border:1px solid var(--border); color:var(--text); border-radius:11px; padding:9px 12px; font-size:0.9rem; font-family:inherit; outline:none; }
+    input:focus,select:focus,textarea:focus { border-color:var(--teal); }
+    textarea { min-height:76px; resize:vertical; }
+    .chk { display:flex; align-items:center; gap:8px; font-size:0.8rem; color:var(--muted); margin-top:6px; cursor:pointer; }
+    .chk input { width:auto; }
+
+    .note-foot {
+      margin-top:14px; padding:11px 13px; border-radius:13px;
+      background:rgba(11,15,20,0.65); border:1px dashed rgba(147,164,184,0.28);
+      color:var(--muted); font-size:0.79rem; line-height:1.48;
+    }
+    .note-foot strong { color:var(--text); font-weight:600; }
+
+    .out { white-space:pre-wrap; background:var(--bg); border:1px solid var(--border); border-radius:13px; padding:14px; font-size:0.88rem; line-height:1.54; min-height:420px; max-height:640px; overflow-y:auto; }
+    .out-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+
+    .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,0.68); backdrop-filter:blur(6px); display:none; place-items:center; padding:16px; z-index:60; }
+    .modal-bg.open { display:grid; }
+    .modal { width:100%; max-width:560px; background:var(--panel); border:1px solid var(--border); border-radius:20px; padding:20px; box-shadow:0 24px 60px rgba(0,0,0,0.45); max-height:90vh; overflow-y:auto; }
+    .modal h3 { font-size:1rem; margin-bottom:14px; }
+    .archive-box { background:var(--bg); border:1px solid var(--border); border-radius:11px; padding:10px 12px; font-size:0.78rem; color:var(--muted); max-height:140px; overflow-y:auto; white-space:pre-wrap; margin-bottom:12px; }
+
+    .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(14px); background:var(--emerald); color:#042117; font-weight:700; padding:10px 18px; border-radius:999px; font-size:0.86rem; opacity:0; pointer-events:none; transition:0.2s; z-index:90; }
+    .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+  </style>
 </head>
 <body>
-<main>
-<header><h1>📸 Vinted <span>Studio</span></h1><div class="seg" id="seg"><button data-o="Jonah">Jonah</button><button data-o="Mats">Mats</button></div></header>
-<section class="card">
-  <input id="cam" type="file" accept="image/*" capture="environment" hidden>
-  <input id="gal" type="file" accept="image/*" multiple hidden>
-  <div class="acts"><button class="btn" id="shot">📷 Foto aufnehmen</button><button class="btn sec" id="pick">🖼️ Aus Galerie</button></div>
-  <p class="hint" style="margin:10px 0 0">Mach Fotos von allen Artikeln hintereinander – Claude sortiert sie selbst zu einzelnen Inseraten.</p>
-  <div class="tray" id="tray"></div>
-  <button class="btn big" id="go" disabled>✨ Sortieren &amp; Inserate erstellen</button>
-  <div id="msg"></div>
-</section>
-<h3 style="margin:22px 0 10px">Entwürfe</h3>
-<div class="grid" id="grid"></div>
-<div class="empty" id="empty">Noch nichts da. Fotos aufnehmen, dann erscheinen hier die Inserate.</div>
-</main>
-<div class="ov" id="ov" hidden><div class="sheet" id="sheet"></div></div>
-<script>
-const $=id=>document.getElementById(id);
-let tray=[],drafts=[],sample=null,owner='Jonah',cur=null,urls=new WeakMap();
-try{owner=localStorage.getItem('owner')||'Jonah'}catch(e){}
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-const url=b=>{if(!urls.has(b))urls.set(b,URL.createObjectURL(b));return urls.get(b)};
-const msg=t=>$('msg').textContent=t||'';
-/* Speicher: IndexedDB, nur in diesem Browser */
-let DB=null;
-function open(){return new Promise(r=>{try{const q=indexedDB.open('vstudio',1);q.onupgradeneeded=()=>q.result.createObjectStore('r',{keyPath:'id'});q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)}catch(e){r(null)}})}
-const run=(m,f)=>DB?new Promise(r=>{try{const t=DB.transaction('r',m),q=f(t.objectStore('r'));t.oncomplete=()=>r(q&&q.result);t.onerror=()=>r(null)}catch(e){r(null)}}):Promise.resolve(null);
-const save=o=>run('readwrite',s=>s.put(o)),rm=id=>run('readwrite',s=>s.delete(id));
-(async()=>{DB=await open();const all=(await run('readonly',s=>s.getAll()))||[];tray=all.filter(x=>x.k==='t').sort((a,b)=>a.at-b.at);drafts=all.filter(x=>x.k==='d').sort((a,b)=>b.at-a.at);draw();
-sample={json:async(p,o)=>{const imgs=await Promise.all(o.images.map(b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)})));const r=await fetch('/.netlify/functions/analyze',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt:p,images:imgs})});if(!r.ok)throw new Error('Server '+r.status);return r.json()}};draw()})();
-/* Eingang */
-async function addPhotos(list){for(const f of list){const o={id:uid(),k:'t',at:Date.now(),blob:f};tray.push(o);await save(o)}draw();msg('')}
-$('shot').onclick=()=>$('cam').click();$('pick').onclick=()=>$('gal').click();
-$('cam').onchange=e=>{addPhotos(e.target.files);e.target.value=''};$('gal').onchange=e=>{addPhotos(e.target.files);e.target.value=''};
-document.querySelectorAll('#seg button').forEach(b=>b.onclick=()=>{owner=b.dataset.o;try{localStorage.setItem('owner',owner)}catch(e){}draw()});
-function draw(){
- document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.o===owner));
- const T=$('tray');T.textContent='';tray.forEach(p=>{const i=new Image();i.src=url(p.blob);i.onclick=async()=>{tray=tray.filter(x=>x!==p);await rm(p.id);draw()};T.appendChild(i)});
- $('go').disabled=!tray.length||!sample;
- const G=$('grid');G.textContent='';$('empty').hidden=drafts.length>0;
- drafts.forEach(d=>{const c=document.createElement('div');c.className='it';const i=new Image();i.src=url(d.photos[0]);const w=document.createElement('div'),b=document.createElement('b');b.textContent=d.f.titel||'Ohne Titel';
-  const p=document.createElement('span');p.className='pill';p.textContent=(d.f.preis?d.f.preis+' €':'–')+' · '+d.owner;const s=document.createElement('span');s.className='pill'+(d.done?' ok':'');s.textContent=d.done?'Hochgeladen':'Entwurf';
-  w.append(b,p,s);c.append(i,w);c.onclick=()=>edit(d);G.appendChild(c)});
-}
-/* Sortieren */
-const STYLE_EXAMPLES=["Hollister Zip-Hoodie in Dunkelgrau mit dickem Pl\u00fcschfutter \u2013 Damen Gr. S \u2013 Super Cozy\n\n\ud83e\uddf8\u2728 Mega kuscheliger, schwerer Damen-Zipper von Hollister in zeitlosem Dunkelgrau mit richtig viel weichem Pl\u00fcsch- / Teddyfutter auf der Innenseite \u2728. H\u00e4lt extrem sch\u00f6n warm, sitzt super bequem und bringt genau diesen beliebten 2000er- / Y2K-Hollister-Cozy-Vibe mit \u2013 perfekt f\u00fcr kalte Tage oder als entspannter Alltagslook! Ich r\u00e4ume aktuell meinen Kleiderschrank aus und gebe ihn daher gerne ab \ud83d\udecd\ufe0f.\n\n\ud83d\udccc Details:\n- Marke: Hollister\n- Kategorie: Damen Zip-Hoodie / Zipper / gef\u00fctterte Sweatjacke\n- Farbe & Gr\u00f6\u00dfe: Dunkelgrau, Gr. S\n- Stil & Features: Dickes Teddy- / Pl\u00fcsch-Innenfutter, durchgehender Rei\u00dfverschluss, gef\u00fctterte Kapuze, seitliche Taschen\n\n\ud83d\udcf2 FOLLOW-SPECIAL:\nFolge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) \u2013 einfach kurz Bescheid geben, dass du Follower bist! \ud83d\udd25\u2728\n\n\ud83c\udf81 Paketrabatte:\n- Ab 2 Teilen: 5 % Rabatt\n- Ab 3 Teilen: 10 % Rabatt\n- Ab 5 Teilen: 20 % Rabatt\n\n\u2139\ufe0f Hinweis: Nur der Zipper steht zum Verkauf, andere abgebildete Sachen dienen nur der Ansicht.\n\n\ud83d\udcac Bei Fragen oder f\u00fcr genaue Ma\u00dfe melde dich gerne! Privatverkauf, daher keine Garantie oder R\u00fccknahme.\n\n#hollister #hollisterzipper #ziphoodie #dunkelgrau #pl\u00fcschfutter #teddyfutter #grS #y2k #2000er #cozystyle #vintagehollister #hollisterco #preppy #winterhoodie #streetwear #Hollister #Abercrombie&Fitch #Niche #Archive", "Esprit Weste / Pl\u00fcschweste in Creme \u2013 Damen Gr. 34 \u2013 Cozy & Clean Girl\n\n\ud83e\udd0d\u2728 Super sch\u00f6ne, kuschelige Damen-Weste von Esprit in zeitlosem Creme / Off-White mit weichem Pl\u00fcsch-Detail \u2013. Sie l\u00e4sst sich mega easy \u00fcber Strickpullover, Longsleeves oder Hoodies layern, h\u00e4lt angenehm warm und bringt diesen cleanen, gem\u00fctlichen Herbst-/Winter-Vibe mit! Ich r\u00e4ume aktuell meinen Kleiderschrank aus und gebe sie daher gerne ab \ud83d\udecd\ufe0f.\n\n\ud83d\udccc Details:\n- Marke: Esprit\n- Kategorie: Damen Weste / Pl\u00fcschweste / Steppweste\n- Farbe & Gr\u00f6\u00dfe: Creme / Off-White, Gr. 34 (XS)\n- Stil: Cozy / Clean Girl / Old Money / Casual Layering\n\n\ud83d\udcf2 FOLLOW-SPECIAL:\nFolge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) \u2013 einfach kurz Bescheid geben, dass du Follower bist! \ud83d\udd25\u2728\n\n\ud83c\udf81 Paketrabatte:\n- Ab 2 Teilen: 5 % Rabatt\n- Ab 3 Teilen: 10 % Rabatt\n- Ab 5 Teilen: 20 % Rabatt\n\n\u2139\ufe0f Hinweis: Nur die Weste steht zum Verkauf, andere abgebildete Sachen dienen nur der Ansicht.\n\n\ud83d\udcac Bei Fragen oder f\u00fcr genaue Ma\u00dfe melde dich gerne! Privatverkauf, daher keine Garantie oder R\u00fccknahme.\n\n#esprit #espritweste #pl\u00fcschweste #teddyweste #creme #offwhite #damenweste #gr34 #xs #cleangirl #cozystyle #oldmoney #layering #herbstwinter #vintageesprit #y2k #Niche #Archive"];const shrinkFast=f=>new Promise(r=>{const i=new Image();i.onload=()=>{const s=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*s));c.height=Math.max(1,Math.round(i.height*s));c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>r(b||f),'image/jpeg',.72)};i.onerror=()=>r(f);i.src=url(f)});const buildPrompt=n=>{const angles=['locker & warm','clean & modern','editorial/cozy','alltagsnah & direkt'];const angle=angles[Math.floor(Math.random()*angles.length)];return `Du hilfst beim Verkauf gebrauchter Artikel auf Vinted.de. Du bekommst ${n} Fotos in der Reihenfolge 1 bis ${n}. Mehrere Fotos zeigen oft denselben Artikel (Vorder-/Rückseite, Etikett, Details). Gruppiere sie nach Artikel. Nutze die folgenden 2 Muster als Grundgerüst (Aufbau, Detail-Blöcke, FOLLOW-SPECIAL 15%, Paketrabatte, Hinweis, Privatverkauf, Hashtags), ABER formuliere den Text jedes Mal FRISCH und EIGENSTÄNDIG neu (kein starres Copy-Paste, wechselnder Einstieg, Blickwinkel: ${angle}). Nur Sichtbares aus den Fotos nutzen, nichts erfinden: ${STYLE_EXAMPLES.map((e,i)=>`[Muster ${i+1}]: ${e}`).join(' \n---\n ')}. Antworte NUR mit JSON ohne Markdown: {"artikel":[{"bilder":[Nummern],"titel":"max 60 Zeichen Marke+Artikel+Größe+Farbe","beschreibung":"Grundgerüst beibehalten, aber frisch neu formuliert mit Hashtags am Ende","kategorie":"","marke":"leer wenn unklar","groesse":"leer wenn unklar","zustand":"Neu mit Etikett|Neu ohne Etikett|Sehr gut|Gut|Zufriedenstellend","farbe":"","preis":"realistischer Vinted-Richtwert in Euro als Zahl oder Spanne, z. B. 15-20"}]}. Jedes Foto gehört zu genau einem Artikel. Alles auf Deutsch.`;};
- try{const imgs=await Promise.all(batch.map(p=>shrinkFast(p.blob)));
-   const j=await sample.json(buildPrompt(batch.length),{images:imgs,modelTier:'fast'});
-  const used=new Set();
-  for(const a of (j.artikel||[])){const idx=(a.bilder||[]).map(n=>n-1).filter(n=>batch[n]&&!used.has(n));if(!idx.length)continue;idx.forEach(n=>used.add(n));
-   const {bilder,...f}=a;const d={id:uid(),k:'d',at:Date.now(),owner,done:false,f,photos:idx.map(n=>batch[n].blob)};drafts.unshift(d);await save(d)}
-  for(const n of used){await rm(batch[n].id)}tray=tray.filter(p=>!batch.some((b,n)=>b===p&&used.has(n)));
-  msg(`${used.size?'Fertig: ':''}${j.artikel?j.artikel.length:0} Inserat(e) erstellt.`+(tray.length?` ${tray.length} Foto(s) übrig – nochmal tippen.`:''))}
- catch(e){msg('Fehler: '+(e&&e.message||e))}draw()};
-/* Editor mit Vorschau */
-let _rec=null;function startVoice(onFinal,onStatus){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){onStatus('Spracheingabe wird in diesem Browser nicht unterstützt.');return;}if(_rec){try{_rec.stop()}catch(e){}_rec=null;onStatus('Aufnahme gestoppt.');return;}const r=new SR();r.lang='de-DE';r.interimResults=false;r.maxAlternatives=1;onStatus('Höre zu … bitte kurz sprechen.');r.onresult=ev=>{const t=(ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript||'').trim();if(t)onFinal(t);};r.onerror=e=>onStatus('Sprachfehler: '+(e.error||'unbekannt'));r.onend=()=>{_rec=null;};_rec=r;r.start();}
-const FIELDS=[['titel','Titel'],['kategorie','Kategorie'],['marke','Marke'],['groesse','Größe'],['zustand','Zustand'],['farbe','Farbe'],['preis','Preis (€)']];
-function full(d){const f=d.f;return `${f.titel||''}\n\n${f.beschreibung||''}\n\nZustand: ${f.zustand||''}${f.groesse?'\nGröße: '+f.groesse:''}${f.marke?'\nMarke: '+f.marke:''}${f.farbe?'\nFarbe: '+f.farbe:''}`}
-function edit(d){cur=d;const S=$('sheet');S.textContent='';
- const pv=document.createElement('div');pv.className='pv';const car=document.createElement('div');car.className='car';d.photos.forEach(b=>{const i=new Image();i.src=url(b);car.appendChild(i)});
- const h=document.createElement('h2'),pr=document.createElement('div'),pl=document.createElement('div'),ds=document.createElement('p');pr.className='price';
- pv.append(car,h,pr,pl,ds);
- const upd=()=>{h.textContent=d.f.titel||'Ohne Titel';pr.textContent=d.f.preis?d.f.preis+' €':'';pl.textContent='';[d.f.zustand,d.f.groesse,d.f.marke,d.f.farbe,d.f.kategorie].filter(Boolean).forEach(t=>{const s=document.createElement('span');s.className='pill';s.textContent=t;pl.appendChild(s)});ds.textContent=d.f.beschreibung||''};
- const fm=document.createElement('div');
- const mk=(k,l,ta)=>{const w=document.createElement('div'),lb=document.createElement('label'),inp=document.createElement(ta?'textarea':'input');lb.textContent=l;inp.value=d.f[k]||'';inp.oninput=()=>{d.f[k]=inp.value;upd();save(d)};w.append(lb,inp);return w};
- fm.append(mk('titel','Titel'),mk('beschreibung','Beschreibung',1));const vRow=document.createElement('div');vRow.style.cssText='display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px;';const vBtn=document.createElement('button');vBtn.type='button';vBtn.className='btn sec';vBtn.textContent='🎤 Reinreden';const uBtn=document.createElement('button');uBtn.type='button';uBtn.className='btn sec';uBtn.textContent='↩ Reinrede rückgängig';uBtn.disabled=!d._voicePrev;const vInfo=document.createElement('div');vInfo.className='hint';const descTa=fm.querySelector('textarea');vBtn.onclick=()=>startVoice(spoken=>{d._voicePrev=d.f.beschreibung||'';d._voiceLast=spoken;const curTxt=(d.f.beschreibung||'').trim();d.f.beschreibung=(curTxt?curTxt+'\n\n':'')+'Hinweis: '+spoken;if(descTa)descTa.value=d.f.beschreibung;uBtn.disabled=false;vInfo.textContent='Reingeredet: "'+spoken+'" (bei Fehler: „Reinrede rückgängig“).';upd();save(d);},s=>{vInfo.textContent=s;});uBtn.onclick=()=>{if(typeof d._voicePrev==='string'){d.f.beschreibung=d._voicePrev;delete d._voicePrev;delete d._voiceLast;if(descTa)descTa.value=d.f.beschreibung;uBtn.disabled=true;vInfo.textContent='Letzte Reinrede entfernt.';upd();save(d);}};vRow.append(vBtn,uBtn);fm.append(vRow,vInfo);
- const two=document.createElement('div');two.className='two';['kategorie','marke','groesse','zustand','farbe','preis'].forEach(k=>two.appendChild(mk(k,FIELDS.find(x=>x[0]===k)[1])));fm.appendChild(two);
- const st=document.createElement('div');st.className='stack';
- const bt=(t,c,f)=>{const b=document.createElement('button');b.className='btn '+c;b.textContent=t;b.onclick=f;st.appendChild(b);return b};
- const note=document.createElement('div');note.className='hint';
- bt('🚀 Hochladen auf Vinted ('+d.owner+')','',async()=>{try{await navigator.clipboard.writeText(full(d));note.textContent='Text kopiert – in Vinted Fotos wählen und einfügen. Dieser Entwurf gehört zu '+d.owner+' – in Vinted muss dafür '+d.owner+' eingeloggt sein.'}catch(e){note.textContent='Kopieren nicht erlaubt – Text bitte manuell markieren.'}window.open('https://www.vinted.de/items/new','_blank')});
- bt('Fotos + Text teilen (Handy)','sec',async()=>{const files=d.photos.map((b,i)=>new File([b],`foto${i+1}.jpg`,{type:b.type||'image/jpeg'}));try{await navigator.clipboard.writeText(full(d))}catch(e){}try{await navigator.share({files,text:full(d),title:d.f.titel})}catch(e){note.textContent='Teilen wird hier nicht unterstützt.'}});
- bt(d.done?'Wieder auf „Entwurf“':'✓ Als hochgeladen markieren','sec',()=>{d.done=!d.done;save(d);close();draw()});
- bt('Löschen','sec',async()=>{drafts=drafts.filter(x=>x!==d);await rm(d.id);close();draw()});
- bt('Schließen','sec',()=>{close();draw()});
- fm.append(st,note);S.append(pv,fm);upd();$('ov').hidden=false}
-const close=()=>{$('ov').hidden=true;cur=null};
-$('ov').onclick=e=>{if(e.target===$('ov')){close();draw()}};
-draw();
-</script>
+  <div class="wrap">
+    <div class="top">
+      <div class="title">Vinted</div>
+      <div class="controls">
+        <div class="seg">
+          <button id="bJonah" class="active" onclick="setAcc('Jonah')">Jonah</button>
+          <button id="bMats" onclick="setAcc('Mats')">Mats</button>
+        </div>
+        <div class="seg" title="Auto-erkannt, jederzeit manuell änderbar">
+          <button id="gNeutral" class="active" onclick="setGender('Neutral',true)">Neutral</button>
+          <button id="gFrauen" onclick="setGender('Frauen',true)">Frauen</button>
+          <button id="gMaenner" onclick="setGender('Männer',true)">Männer</button>
+        </div>
+        <button class="btn ghost" onclick="openModal('trainModal')">Trainieren</button>
+        <button class="btn" onclick="openModal('keyModal')">Key</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <span>Stapel (<span id="accLabel">Jonah</span>)</span>
+            <div class="card-head-right">
+              <span id="slotHint" style="color:var(--muted);font-weight:500;">1 / 9</span>
+              <button class="btn danger" style="padding:5px 10px;font-size:0.76rem;" onclick="clearStack()">Stapel leeren</button>
+            </div>
+          </div>
+          <div class="slots" id="slots"></div>
+          <div class="drop" id="drop" onclick="fileInput.click()">
+            <div style="font-weight:600;">Bild einf&uuml;gen (Strg+V) oder ablegen – startet sofort</div>
+            <div class="row" onclick="event.stopPropagation()">
+              <button class="btn primary" onclick="fileInput.click()">Bild w&auml;hlen</button>
+              <button class="btn" onclick="camInput.click()">Kamera</button>
+              <button class="btn green" id="aiBtn" onclick="runAI(false)">Best&auml;tigen</button>
+            </div>
+          </div>
+          <input type="file" id="fileInput" accept="image/*" hidden onchange="onFile(this.files[0])" />
+          <input type="file" id="camInput" accept="image/*" capture="environment" hidden onchange="onFile(this.files[0])" />
+          <div class="preview" id="preview">
+            <img id="thumb" alt="" />
+            <div style="flex:1;min-width:0;">
+              <div id="fileName" style="font-size:0.88rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></div>
+              <div class="status" id="aiStatus">Bereit</div>
+            </div>
+            <button class="btn ghost" id="clearImgBtn" style="padding:6px 10px;font-size:0.78rem;" onclick="clearImage()">Entfernen</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><span>Details</span></div>
+          <div class="voice-bar">
+            <button class="btn mic" id="voiceBtn" title="Spracheingabe" aria-label="Spracheingabe" onclick="toggleVoice()">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10v2a7 7 0 0 0 14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="22"></line>
+              </svg>
+            </button>
+            <div class="status" id="voiceStatus" style="margin:0;flex:1;">Gr&ouml;&szlig;e, Preis oder Hinweise einsprechen</div>
+          </div>
+          <div class="fields">
+            <div><label>Titel</label><input id="fTitle" oninput="sync()" /></div>
+            <div><label>Marke (leer wenn unbekannt)</label><input id="fBrand" oninput="sync()" placeholder="leer lassen wenn unbekannt" /></div>
+            <div><label>Farbe</label><input id="fColor" oninput="sync()" /></div>
+            <div><label>Gr&ouml;&szlig;e (nur wenn sicher)</label><input id="fSize" oninput="sync()" placeholder="z. B. EU 40 oder M – sonst leer" /></div>
+            <div>
+              <label>Zustand (nur Vinted-Feld)</label>
+              <select id="fCond" onchange="sync()">
+                <option>Sehr gut</option>
+                <option>Neu ohne Etikett</option>
+                <option>Neu mit Etikett</option>
+                <option>Gut</option>
+                <option>Zufriedenstellend</option>
+              </select>
+            </div>
+            <div><label>Preis (&euro; – Resell mit Puffer)</label><input id="fPrice" oninput="sync()" /></div>
+            <div><label>Kategorie (nur Vinted-Feld)</label><input id="fCat" oninput="sync()" placeholder="erscheint nicht im Text" /></div>
+            <div><label>Stil / Vibe (kurz)</label><input id="fStyle" oninput="sync()" placeholder="z. B. Y2K / Archive / Cozy" /></div>
+            <div class="full">
+              <label>Ma&szlig;e (nur wenn explizit freigegeben)</label>
+              <input id="fMeasures" oninput="sync()" placeholder="bleibt im Text aus, solange nicht freigegeben" />
+              <label class="chk"><input type="checkbox" id="fShowMeasures" onchange="sync()" /> Ma&szlig;e in der Beschreibung anzeigen</label>
+            </div>
+            <div class="full"><label>Besonderheiten / Hinweise</label><textarea id="fNotes" oninput="sync()"></textarea></div>
+          </div>
+          <div class="note-foot" id="photoNote">
+            <strong>Foto-Randnotiz:</strong> Noch kein Bild im Slot. Beim N&auml;chsten am besten glatt hinlegen, R&auml;nder komplett im Bild lassen und ein Detail-Foto mitnehmen.
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <span>Listing (<span id="outAcc">Jonah</span>)</span>
+            <div style="display:flex;gap:6px;">
+              <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="buildText(true)">Neu variieren</button>
+              <button class="btn ghost" style="padding:4px 10px;font-size:0.78rem;" onclick="polishWithAI()">KI-Text</button>
+            </div>
+          </div>
+          <div class="out" id="out"></div>
+          <div class="out-actions">
+            <button class="btn primary" onclick="copyAll()">Kopieren</button>
+            <button class="btn green" onclick="doneAndOpen()">Kopieren &amp; Vinted</button>
+            <button class="btn" onclick="copyPart('title')">Titel</button>
+            <button class="btn" onclick="copyPart('price')">Preis</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="keyModal" onclick="if(event.target===this) closeModal('keyModal')">
+    <div class="modal">
+      <h3>Gemini API-Key</h3>
+      <div style="margin-bottom:14px;">
+        <label>Key (bleibt lokal im Browser; bei Inkognito/neuem Gerät ggf. erneut nötig)</label>
+        <input type="password" id="keyInput" placeholder="AIza..." />
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:0;">
+        <button class="btn" onclick="closeModal('keyModal')">Schlie&szlig;en</button>
+        <button class="btn primary" onclick="saveKey()">Speichern</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="trainModal" onclick="if(event.target===this) closeModal('trainModal')">
+    <div class="modal">
+      <h3>Trainieren (<span id="trainAcc">Jonah</span>)</h3>
+      <div style="margin-bottom:12px;">
+        <label>Titel-Vorlage (neu hinzufügen)</label>
+        <input id="trainTitleInput" placeholder="z. B. {Marke} {Titel}" />
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Stil-Notiz / Beispiel (wird nach Speichern geleert)</label>
+        <textarea id="trainExampleInput" style="min-height:140px;" placeholder="F&uuml;g hier eine kurze Stil-Notiz ein..."></textarea>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <label style="margin:0;">Gespeichertes Training (<span id="trainCount">0</span> Eintr&auml;ge)</label>
+          <button class="btn ghost" style="padding:2px 8px;font-size:0.75rem;" onclick="clearTrainingBank()">Archiv leeren</button>
+        </div>
+        <div class="archive-box" id="trainArchive">Noch keine eigenen Trainings-Eintr&auml;ge gespeichert.</div>
+      </div>
+      <div class="row" style="justify-content:flex-end;margin-top:0;">
+        <button class="btn" onclick="closeModal('trainModal')">Abbrechen</button>
+        <button class="btn primary" onclick="saveTraining()">Speichern &amp; Leeren</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const KEY_STORAGE = 'vinted_gemini_api_key_v1';
+    const ACC_KEYS = { Jonah: 'vinted_acc_jonah_v1', Mats: 'vinted_acc_mats_v1' };
+    const ACTIVE_ACC_KEY = 'vinted_active_acc_v1';
+
+    const TAGS = ['#y2k','#2000er','#vintage','#vintagestyle','#streetwear','#cozycore','#archivefashion','#hollisterstyle','#abercrombie','#rarefind','#wintervibes','#thrift','#cleanfit','#retro','#mcbling'];
+    const GENDER_META = {
+      'Neutral': {
+        emoji: '⚡💿',
+        tag: '#unisex',
+        hooks: [
+          '⚡💿 Sauberer Archive-Fund mit entspanntem Schnitt – lässt sich easy kombinieren und macht direkt was her ✨.',
+          '🛸✨ Starker Retro-Vibe ohne viel Drumherum – perfekt, wenn du ein Teil suchst, das sofort sitzt 🔥.',
+          '🧊💫 Angenehmer Stoff und klarer Look – ideal für Alltag und Rotation 🖤.'
+        ]
+      },
+      'Frauen': {
+        emoji: '🪽✨',
+        tag: '#damenmode',
+        hooks: [
+          '🪽✨ Schöner Y2K-Vibe mit femininen Details – lässt sich super zu Baby Tees, Zip Hoodies oder Chunky Boots stylen 💕.',
+          '🧸🌸 Weicher Look mit genau der richtigen Portion Archive-Charme – sitzt entspannt und wirkt direkt hochwertig 🤍.',
+          '💅✨ Dezentes Statement-Piece für eure Rotation – macht Outfits sofort stimmiger, ohne überladen zu wirken 🦋.'
+        ]
+      },
+      'Männer': {
+        emoji: '🖤⛓️',
+        tag: '#herrenmode',
+        hooks: [
+          '🖤⛓️ Klarer Cut mit Retro-Note – passt entspannt zu Denim, Cargo oder Sneakern im Alltag 🔥.',
+          '🧢💿 Unkomplizierter Street- und Archive-Favorit mit sauberem Fall und gutem Tragegefühl ⚡.',
+          '🔥✨ Direkt aus dem Schrank in die Rotation – sitzt stabil und lässt sich vielseitig kombinieren 🖤.'
+        ]
+      }
+    };
+
+    const UNKNOWN_RE = /^(unbekannt|unknown|keine\s*marke|ohne\s*marke|no\s*brand|n\/a|none|-|—|\?)$/i;
+
+    const makeEmptyItems = () => Array.from({length:9},()=>({
+      img:'',name:'',title:'',brand:'',color:'',size:'',cond:'Sehr gut',
+      price:'',cat:'',style:'',measures:'',showMeasures:false,notes:'',photoTip:'',hookIdx:0,aiText:'',tags:'',done:false
+    }));
+    const makeEmptyAccount = () => ({
+      slot:0, gender:'Neutral', genderManual:false, titleTpl:'{Marke} {Titel}', trainingBank:[], recentHooks:[], items:makeEmptyItems()
+    });
+
+    function loadPersistedKey() {
+      try {
+        const direct = localStorage.getItem(KEY_STORAGE);
+        if (direct && direct.trim()) return direct.trim();
+      } catch {}
+      return '';
+    }
+    function savePersistedKey(val) {
+      try {
+        const clean = String(val || '').trim();
+        if (clean) localStorage.setItem(KEY_STORAGE, clean);
+        else localStorage.removeItem(KEY_STORAGE);
+      } catch {}
+    }
+
+    function cleanField(val, maxLen = 90) {
+      let s = String(val || '').replace(/```[a-z]*|```/g, ' ').replace(/\r?\n+/g, ' ').trim();
+      s = s.replace(/(📌\s*Details|📲\s*FOLLOW-SPECIAL|🎁\s*Paketrabatte|Privatverkauf|#\w+).*/i, '').trim();
+      if (UNKNOWN_RE.test(s)) return '';
+      if (s.length > maxLen) s = s.slice(0, maxLen).replace(/\s+\S*$/, '').trim();
+      return s;
+    }
+
+    function cleanBrand(val) {
+      const s = cleanField(val, 40);
+      return (!s || UNKNOWN_RE.test(s)) ? '' : s;
+    }
+
+    function cleanSize(val) {
+      let s = cleanField(val, 24).replace(/^gr\.?\s*/i, '').trim();
+      if (!s || UNKNOWN_RE.test(s) || /oder|bzw\.|ca\.|ungefähr|vermutlich|schätzung|unklar|nicht\s*sichtbar/i.test(s)) return '';
+      const euMatch = s.match(/^(?:eu\s*)?(3[2-9]|4[0-9]|5[0-4])$/i);
+      if (euMatch) return `EU ${euMatch[1]}`;
+      if (/^(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl|one\s*size)$/i.test(s)) return s.toUpperCase();
+      return '';
+    }
+
+    function loadAccount(acc){
+      const base = makeEmptyAccount();
+      try {
+        const raw = localStorage.getItem(ACC_KEYS[acc]);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return {
+            ...base, ...p,
+            slot: typeof p.slot === 'number' ? Math.max(0, Math.min(8, p.slot)) : 0,
+            gender: ['Neutral','Frauen','Männer'].includes(p.gender) ? p.gender : 'Neutral',
+            genderManual: !!p.genderManual,
+            titleTpl: cleanField(p.titleTpl || '{Marke} {Titel}', 60) || '{Marke} {Titel}',
+            trainingBank: Array.isArray(p.trainingBank) ? p.trainingBank.slice(-6) : [],
+            recentHooks: Array.isArray(p.recentHooks) ? p.recentHooks.slice(-6) : [],
+            items: Array.isArray(p.items) && p.items.length === 9 ? p.items.map(it => ({
+              ...makeEmptyItems()[0], ...it,
+              title: cleanField(it.title, 80),
+              brand: cleanBrand(it.brand),
+              color: cleanField(it.color, 45),
+              size: cleanSize(it.size),
+              cat: cleanField(it.cat, 45),
+              style: cleanField(it.style, 65),
+              measures: cleanField(it.measures, 70),
+              showMeasures: !!it.showMeasures,
+              notes: cleanField(it.notes, 180),
+              photoTip: cleanField(it.photoTip, 160),
+              aiText: ''
+            })) : makeEmptyItems()
+          };
+        }
+      } catch {}
+      return base;
+    }
+
+    let activeAcc = 'Jonah';
+    try { const s = localStorage.getItem(ACTIVE_ACC_KEY); if (s === 'Mats' || s === 'Jonah') activeAcc = s; } catch {}
+    let apiKey = loadPersistedKey() || '';
+    const accounts = { Jonah: loadAccount('Jonah'), Mats: loadAccount('Mats') };
+    const accData = () => accounts[activeAcc];
+    const currentItem = () => accData().items[accData().slot];
+
+    function saveAccount(acc = activeAcc){
+      try {
+        localStorage.setItem(ACC_KEYS[acc], JSON.stringify(accounts[acc]));
+        localStorage.setItem(ACTIVE_ACC_KEY, activeAcc);
+      } catch {}
+    }
+    const toast = (m) => { const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),1800); };
+
+    function renderPhotoNote(it){
+      if (!it || !it.img) {
+        photoNote.innerHTML = '<strong>Foto-Randnotiz:</strong> Noch kein Bild im Slot. Beim N&auml;chsten am besten glatt hinlegen, R&auml;nder komplett im Bild lassen und ein Detail-Foto mitnehmen.';
+        return;
+      }
+      const tip = it.photoTip || 'Gutes Framing: für die n&auml;chste Runde R&auml;nder sauber ausrichten, Falten glattziehen und Etikett/Details separat zeigen.';
+      photoNote.innerHTML = `<strong>Foto-Randnotiz:</strong> ${tip}`;
+    }
+
+    function syncGenderButtons(){
+      const g = accData().gender || 'Neutral';
+      gNeutral.classList.toggle('active',g==='Neutral');
+      gFrauen.classList.toggle('active',g==='Frauen');
+      gMaenner.classList.toggle('active',g==='Männer');
+    }
+
+    function setAcc(a){
+      activeAcc = a === 'Mats' ? 'Mats' : 'Jonah';
+      bJonah.classList.toggle('active',activeAcc==='Jonah');
+      bMats.classList.toggle('active',activeAcc==='Mats');
+      accLabel.textContent = activeAcc;
+      outAcc.textContent = activeAcc;
+      syncGenderButtons();
+      saveAccount(activeAcc);
+      renderSlots(); loadForm(); renderOut();
+    }
+
+    function setGender(g, manual=false){
+      const d = accData();
+      d.gender = g;
+      if (manual) d.genderManual = true;
+      currentItem().aiText = '';
+      syncGenderButtons();
+      saveAccount(activeAcc);
+      renderOut();
+      if (manual && currentItem().img && apiKey) runAI(false);
+    }
+
+    function renderSlots(){
+      const dAcc = accData();
+      slotHint.textContent = `${dAcc.slot+1} / 9`;
+      slots.innerHTML='';
+      dAcc.items.forEach((it,i)=>{
+        const d=document.createElement('div');
+        d.className='slot'+(i===dAcc.slot?' active':'')+(it.done?' done':'');
+        d.onclick=()=>{dAcc.slot=i;saveAccount();loadForm();renderSlots();renderOut();};
+        d.innerHTML=it.img?`<img src="${it.img}">`:(i+1);
+        slots.appendChild(d);
+      });
+    }
+
+    function loadForm(){
+      const it = currentItem();
+      fTitle.value=it.title||''; fBrand.value=cleanBrand(it.brand); fColor.value=it.color||'';
+      fSize.value=cleanSize(it.size); fCond.value=it.cond||'Sehr gut'; fPrice.value=it.price||'';
+      fCat.value=it.cat||''; fStyle.value=it.style||''; fMeasures.value=it.measures||'';
+      fShowMeasures.checked=!!it.showMeasures; fNotes.value=it.notes||'';
+      preview.classList.toggle('show',!!it.img);
+      if(it.img){thumb.src=it.img;fileName.textContent=it.name||'Bild';}
+      else thumb.removeAttribute('src');
+      aiStatus.className='status'; aiStatus.textContent=it.img?'Bereit':'Kein Bild';
+      renderPhotoNote(it);
+    }
+
+    function sync(){
+      const it = currentItem();
+      it.title=cleanField(fTitle.value,80); it.brand=cleanBrand(fBrand.value); it.color=cleanField(fColor.value,45);
+      it.size=cleanSize(fSize.value); it.cond=fCond.value; it.price=fPrice.value.trim();
+      it.cat=cleanField(fCat.value,45); it.style=cleanField(fStyle.value,65);
+      it.measures=cleanField(fMeasures.value,70); it.showMeasures=!!fShowMeasures.checked;
+      it.notes=cleanField(fNotes.value,180);
+      it.aiText='';
+      saveAccount(); renderOut();
+    }
+
+    function pickHook(it, reshuffle=false){
+      const dAcc = accData();
+      const meta = GENDER_META[dAcc.gender] || GENDER_META['Neutral'];
+      const pool = meta.hooks;
+      const hist = dAcc.recentHooks || [];
+      if(reshuffle || typeof it.hookIdx !== 'number'){
+        const candidates = pool.map((_,i)=>i).filter(i => i !== it.hookIdx && !hist.includes(pool[i]));
+        const choice = (candidates.length ? candidates : pool.map((_,i)=>i))[Math.floor(Math.random()* (candidates.length || pool.length))];
+        it.hookIdx = choice;
+        hist.push(pool[choice]);
+        dAcc.recentHooks = hist.slice(-6);
+      }
+      return pool[it.hookIdx % pool.length];
+    }
+
+    function makeTags(it, shuffle=false){
+      const gTag = (GENDER_META[accData().gender] || GENDER_META['Neutral']).tag;
+      const brand = cleanBrand(it.brand);
+      const extra=[brand,it.color].filter(Boolean).map(x=>'#'+x.toLowerCase().replace(/[^a-z0-9\u00e4\u00f6\u00fc]/g,'')).filter(x=>x.length>2 && x.length<18);
+      const pool=shuffle?[...TAGS].sort(()=>Math.random()-0.5):TAGS;
+      return [...new Set([gTag,...extra,...pool])].slice(0,18).join(' ');
+    }
+
+    function formatTitle(it){
+      const tpl = accData().titleTpl || '{Marke} {Titel}';
+      const cleanedTpl = tpl.replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi, '');
+      const brand = cleanBrand(it.brand);
+      const raw = (cleanedTpl || '{Marke} {Titel}')
+        .replace(/\{Marke\}/gi, brand)
+        .replace(/\{Titel\}/gi, it.title || 'Piece')
+        .replace(/\{Farbe\}/gi, it.color || '')
+        .replace(/\s*·\s*(?=\s*·|$)/g, '')
+        .replace(/^\s*·\s*|\s*·\s*$/g, '')
+        .replace(/\s{2,}/g, ' ')
+        .trim();
+      const gEmoji = (GENDER_META[accData().gender] || GENDER_META['Neutral']).emoji;
+      return `${gEmoji} ${raw || 'Piece'}`;
+    }
+
+    function dedupeListingText(text, it){
+      let s = String(text || '').replace(/```[a-z]*|```/g,'').trim();
+      const firstFollowIdx = s.indexOf('📲 FOLLOW-SPECIAL:');
+      if (firstFollowIdx !== -1) {
+        const secondFollowIdx = s.indexOf('📲 FOLLOW-SPECIAL:', firstFollowIdx + 20);
+        if (secondFollowIdx !== -1) s = s.slice(0, secondFollowIdx).trim();
+      }
+      s = s.replace(/^.*(Zielgruppe|Zustand|Kategorie)\s*:.*(?:\r?\n|$)/gim, '');
+      s = s.replace(/^.*(unbekannt|unknown|keine marke|ohne marke).*$/gim, '');
+      if (!(it && it.showMeasures && it.measures)) {
+        s = s.replace(/^.*Maße.*(?:\r?\n|$)/gim, '');
+      }
+      const sizeLines = s.match(/^- Größe:.*$/gim) || [];
+      if (sizeLines.length > 1) {
+        let seenSize = false;
+        s = s.split('\n').filter(line => {
+          if (/^- Größe:/i.test(line)) {
+            if (seenSize) return false;
+            seenSize = true;
+          }
+          return true;
+        }).join('\n');
+      }
+      s = s.replace(/\n{3,}/g,'\n\n').trim();
+      const lines = s.split('\n');
+      const last = lines[lines.length - 1] || '';
+      if (last.includes('#')) {
+        lines[lines.length - 1] = [...new Set(last.split(/\s+/).filter(Boolean).filter(t => !/^#(unbekannt|unknown|damen|herren|unisex)$/i.test(t)))].join(' ');
+      }
+      return lines.join('\n').trim();
+    }
+
+    function buildText(reshuffle=false){
+      const it = currentItem();
+      if(reshuffle||!it.tags) it.tags=makeTags(it,reshuffle);
+      if(reshuffle) it.aiText='';
+      if(it.aiText){
+        const clean = dedupeListingText(it.aiText, it);
+        out.textContent=clean;
+        return clean;
+      }
+
+      const head = formatTitle(it);
+      const hook = pickHook(it, reshuffle);
+      const brand = cleanBrand(it.brand);
+      const size = cleanSize(it.size);
+      const noteLine = it.notes ? ` ${it.notes}` : '';
+
+      const details = [
+        it.color ? `- Farbe: ${it.color}` : null,
+        size ? `- Größe: ${size}` : null,
+        brand ? `- Marke: ${brand}` : null,
+        (it.showMeasures && it.measures) ? `- Maße: ${it.measures}` : null,
+        it.style ? `- Stil: ${it.style}` : null
+      ].filter(Boolean).join('\n');
+
+      const txt = dedupeListingText([
+        head,
+        '',
+        `${hook}${noteLine}`,
+        '',
+        '📌 Details:',
+        details,
+        '',
+        '📲 FOLLOW-SPECIAL:',
+        'Folge meinem Profil und hol dir direkt 15 % RABATT auf dieses Teil (oder jedes andere Piece) – einfach kurz Bescheid geben, dass du Follower bist! 🔥✨',
+        '',
+        '🎁 Paketrabatte für alle:',
+        'Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:',
+        '- Ab 2 Teilen: 5 % Rabatt',
+        '- Ab 3 Teilen: 10 % Rabatt',
+        '- Ab 5 Teilen: 20 % Rabatt',
+        '',
+        '💬 Bei Fragen melde dich einfach! Privatverkauf, daher keine Garantie oder Rücknahme.',
+        '',
+        it.tags
+      ].join('\n'), it);
+
+      out.textContent=txt;
+      if(reshuffle){saveAccount();toast('Neu variiert');}
+      return txt;
+    }
+
+    function renderOut(){ buildText(false); }
+
+    function clearImage(){
+      const it = currentItem();
+      it.img=''; it.name=''; it.photoTip=''; it.aiText=''; it.tags=''; it.done=false;
+      thumb.removeAttribute('src');
+      saveAccount(); renderSlots(); loadForm(); renderOut(); toast('Bild entfernt');
+    }
+
+    function clearStack(){
+      const dAcc = accData();
+      const hasAny = dAcc.items.some(it => it.img || it.title || it.aiText || it.notes);
+      if (!hasAny) return toast('Stapel ist schon leer');
+      if (!confirm(`Alle 9 Slots im Stapel von ${activeAcc} wirklich leeren?`)) return;
+      dAcc.items = makeEmptyItems();
+      dAcc.slot = 0;
+      thumb.removeAttribute('src');
+      saveAccount(activeAcc);
+      renderSlots(); loadForm(); renderOut();
+      toast(`Stapel (${activeAcc}) geleert`);
+    }
+
+    function onFile(file){
+      if(!file||!file.type.startsWith('image/'))return;
+      const accSnapshot = activeAcc;
+      const r=new FileReader();
+      r.onload=e=>{
+        const dAcc = accounts[accSnapshot];
+        const it = dAcc.items[dAcc.slot];
+        const hadImage = !!it.img;
+        it.img=e.target.result;
+        it.name=hadImage ? `${it.name || 'Bild'} + ${file.name || 'Foto'}` : (file.name||'Screenshot.png');
+        it.done=false; it.aiText=''; it.tags=''; it.photoTip='';
+        saveAccount(accSnapshot);
+        if (activeAcc === accSnapshot) { renderSlots(); loadForm(); renderOut(); }
+        if(apiKey) runAI(false, accSnapshot);
+        else if (activeAcc === accSnapshot) aiStatus.textContent = 'Key im Key-Menü hinterlegen';
+      };
+      r.readAsDataURL(file);
+    }
+
+    drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over');});
+    drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+    drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');if(e.dataTransfer.files[0])onFile(e.dataTransfer.files[0]);});
+    window.addEventListener('paste',e=>{
+      for(const item of(e.clipboardData?.items||[]))
+        if(item.type.startsWith('image/')){onFile(item.getAsFile());toast('Bild eingefügt');break;}
+    });
+
+    function getTrainingNotes(acc = activeAcc){
+      return (accounts[acc].trainingBank||[]).map(x => cleanField(x.example, 140)).filter(Boolean).slice(-3).join(' | ');
+    }
+
+    async function callGemini(parts){
+      const models=['gemini-3.8-flash','gemini-3.5-flash-lite'];
+      let lastErr='Unbekannt';
+      for(const model of models){
+        try{
+          const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`,{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({contents:[{parts}]})
+          });
+          const data=await res.json();
+          if(!res.ok){ lastErr=data?.error?.message||`HTTP ${res.status}`; continue; }
+          return { text:(data.candidates?.[0]?.content?.parts?.[0]?.text||'').trim(), model };
+        }catch(e){ lastErr=e.message||'Netzwerkfehler'; }
+      }
+      throw new Error(lastErr);
+    }
+
+    async function runAI(openIfMissing=false, targetAcc = activeAcc){
+      const dAcc = accounts[targetAcc];
+      const it = dAcc.items[dAcc.slot];
+      if(!it.img) return toast('Erst ein Bild einfügen');
+      if(!apiKey){ if(openIfMissing) openModal('keyModal'); return toast('Key im Key-Menü hinterlegen'); }
+      if(activeAcc === targetAcc){ aiBtn.disabled=true; aiStatus.className='status'; aiStatus.textContent='KI erkennt…'; }
+      const [meta,b64]=it.img.split(',');
+      const mime=(meta.match(/data:(.*?);/)||[])[1]||'image/jpeg';
+      const tpl=(dAcc.titleTpl||'{Marke} {Titel}').replace(/\s*·?\s*\{Größe\}|\s*·?\s*\{Groesse\}/gi,'');
+      const avoided=(dAcc.recentHooks||[]).join(' | ');
+      const prompt=`Analysiere NUR dieses eine Kleidungsstück für Vinted (Deutsch, mit Umlauten).\nErkenne automatisch die Zielgruppe ("Frauen", "Männer" oder "Neutral").\nPreis: Resell-Einstiegspreis in EUR (Zahl ohne €) mit Verhandlungspuffer.\nGRÖSSE: Schreibe "size" NUR, wenn im Bild ein Größenetikett / eine klare Größe buchstäblich lesbar ist – sonst IMMER "" (0 % Raten, keine Doppelgrößen).\nMARKE/FARBE: Wenn nicht sicher erkennbar, IMMER "" (niemals "Unbekannt").\nphotoTip: 1 kurze Randnotiz (max. 16 Wörter) zu Framing/Falten/Details. Licht/Hintergrund nur bei Unlesbarkeit.\nTitel-Vorlage: ${tpl}\nStil-Notizen: ${getTrainingNotes(targetAcc)}\nVermeide Wiederholungen: ${avoided}\nAntworte NUR als JSON ohne Markdown: {"gender":"Neutral","title":"","brand":"","color":"","size":"","price":"","cat":"","style":"","notes":"","photoTip":""}`;
+      try{
+        const {text,model}=await callGemini([{text:prompt},{inline_data:{mime_type:mime,data:b64}}]);
+        const p=JSON.parse(text.replace(/```json|```/g,'').trim());
+        if(!dAcc.genderManual && ['Frauen','Männer','Neutral'].includes(p.gender)) dAcc.gender = p.gender;
+        if(p.title)it.title=cleanField(p.title,80);
+        it.brand=cleanBrand(p.brand);
+        if(p.color)it.color=cleanField(p.color,45);
+        const aiSize = cleanSize(p.size);
+        it.size = aiSize || '';
+        if(p.price)it.price=String(p.price).replace(/[^\d.,]/g,'');
+        if(p.cat)it.cat=cleanField(p.cat,45);
+        if(p.style)it.style=cleanField(p.style,65);
+        if(p.notes && !it.notes)it.notes=cleanField(p.notes,150);
+        if(p.photoTip)it.photoTip=cleanField(p.photoTip,160);
+        it.tags=makeTags(it,true); it.aiText='';
+        saveAccount(targetAcc);
+        if(activeAcc === targetAcc){ syncGenderButtons(); loadForm(); renderOut(); aiStatus.textContent=`Aktualisiert (${model})`; toast(`Aktualisiert (${dAcc.gender})`); }
+      }catch(err){
+        if(activeAcc === targetAcc){ aiStatus.className='status err'; aiStatus.textContent=`Fehler: ${err.message}`; }
+      }
+      if(activeAcc === targetAcc) aiBtn.disabled=false;
+    }
+
+    async function polishWithAI(){
+      const targetAcc = activeAcc;
+      const dAcc = accounts[targetAcc];
+      const it = dAcc.items[dAcc.slot];
+      if(!apiKey){ openModal('keyModal'); return toast('Key hinterlegen'); }
+      const base=buildText(false);
+      const avoided=(dAcc.recentHooks||[]).join(' | ');
+      const sizeRule = it.size ? `Größe exakt "${it.size}" (nur einmal in 📌 Details, keine zweite Größe).` : 'KEINE Größe im Text erwähnen.';
+      const prompt=`Schreibe GENAU EIN ruhiges, menschliches Vinted-Listing mit angenehmen Emojis (nicht übertrieben, keine Doppelungen). Zielgruppe: ${dAcc.gender}. VERBOTEN: "Kategorie:"-Zeile, "Zustand:"-Zeile, "Zielgruppe:"-Zeile, "Unbekannt", Preis im Text, Doppelgrößen, Maße${it.showMeasures && it.measures ? ' außer ' + it.measures : ''}. ${sizeRule} Nutze 📌 Details, 📲 FOLLOW-SPECIAL (15 %), 🎁 Paketrabatte (mit "Ich räume aktuell meinen Kleiderschrank aus – deshalb gibt es für alle diese Paketrabatte:"), Privatverkauf und eine Hashtag-Zeile. Vermeide: ${avoided}\n\nAusgangstext:\n${base}`;
+      try{
+        const {text}=await callGemini([{text:prompt}]);
+        it.aiText=dedupeListingText(text, it);
+        if(activeAcc === targetAcc) out.textContent=it.aiText;
+        (dAcc.recentHooks=dAcc.recentHooks||[]).push(it.aiText.slice(0,120));
+        dAcc.recentHooks=dAcc.recentHooks.slice(-6);
+        saveAccount(targetAcc); toast('Frischer KI-Text');
+      }catch(err){ toast('Fehler: '+err.message); }
+    }
+
+    let rec=null, listening=false;
+    function toggleVoice(){
+      const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+      if(!SR) return toast('Sprache hier nicht verfügbar');
+      if(listening&&rec){rec.stop();return;}
+      rec=new SR(); rec.lang='de-DE';
+      rec.onstart=()=>{listening=true;voiceBtn.classList.add('on');voiceStatus.textContent='Hört zu…';};
+      rec.onresult=e=>{
+        const sp=e.results[0][0].transcript; voiceStatus.textContent=sp;
+        const mEu=sp.match(/\b(?:eu\s*)?(3[2-9]|4[0-9]|5[0-4])\b/i);
+        const mAlpha=sp.match(/(?:größe|groesse)\s+(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl)\b/i)||sp.match(/\b(xxxs|xxs|xs|s|m|l|xl|xxl|xxxl)\b/i);
+        if(mEu) fSize.value=`EU ${mEu[1]}`;
+        else if(mAlpha) fSize.value=mAlpha[1].toUpperCase();
+        const mPrice=sp.match(/(\d+(?:[.,]\d{1,2})?)\s*(?:euro|€)/i);
+        if(mPrice)fPrice.value=mPrice[1].replace(',','.');
+        fNotes.value=fNotes.value?`${fNotes.value} · ${sp}`:sp;
+        sync();
+      };
+      rec.onend=()=>{listening=false;voiceBtn.classList.remove('on');};
+      rec.start();
+    }
+
+    function copyAll(){navigator.clipboard.writeText(buildText(false));toast('Kopiert');}
+    function copyPart(k){const it=currentItem();navigator.clipboard.writeText(k==='title'?formatTitle(it):(it.price||''));toast('Kopiert');}
+    function doneAndOpen(){copyAll();currentItem().done=true;saveAccount();renderSlots();window.open('https://www.vinted.de/items/new','_blank','noopener');}
+
+    function renderTrainArchive(){
+      const bank = accData().trainingBank || [];
+      trainCount.textContent = bank.length;
+      trainArchive.textContent = bank.length
+        ? bank.map((entry, idx) => `#${idx+1} [${entry.titleTpl||'Standard'}]\n${entry.example}`).join('\n\n')
+        : 'Noch keine eigenen Trainings-Einträge gespeichert.';
+    }
+
+    function openModal(id){
+      if(id==='keyModal'){ keyInput.value=apiKey||''; }
+      if(id==='trainModal'){
+        trainAcc.textContent=activeAcc;
+        trainTitleInput.value='';
+        trainExampleInput.value='';
+        renderTrainArchive();
+      }
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id){document.getElementById(id).classList.remove('open');}
+    function saveKey(){apiKey=keyInput.value.trim();savePersistedKey(apiKey);closeModal('keyModal');toast('Key für dieses Gerät gespeichert');}
+
+    function saveTraining(){
+      const dAcc = accData();
+      const tpl = cleanField(trainTitleInput.value,60);
+      const ex = cleanField(trainExampleInput.value,220);
+      if(tpl) dAcc.titleTpl = tpl;
+      if(ex){
+        dAcc.trainingBank = dAcc.trainingBank || [];
+        dAcc.trainingBank.push({ titleTpl: tpl || dAcc.titleTpl, example: ex });
+      }
+      saveAccount();
+      trainTitleInput.value='';
+      trainExampleInput.value='';
+      renderTrainArchive();
+      closeModal('trainModal');
+      renderOut();
+      toast('Gespeichert & geleert');
+    }
+
+    function clearTrainingBank(){
+      accData().trainingBank = [];
+      saveAccount();
+      renderTrainArchive();
+      toast('Archiv geleert');
+    }
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === KEY_STORAGE) { apiKey = loadPersistedKey() || ''; return; }
+      if (e.key === ACC_KEYS.Jonah || e.key === ACC_KEYS.Mats) {
+        const acc = e.key === ACC_KEYS.Mats ? 'Mats' : 'Jonah';
+        accounts[acc] = loadAccount(acc);
+        if (activeAcc === acc) { syncGenderButtons(); renderSlots(); loadForm(); renderOut(); }
+      }
+    });
+
+    setAcc(activeAcc);
+  </script>
 </body>
 </html>
